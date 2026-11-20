@@ -385,28 +385,38 @@
       "englishTitle": "Spring Rain",
       "page": 72,
       "readingTitle": "种子",
-      "character": "雨",
+      "character": "种",
       "text": "滴答，滴答，下雨了，下雨了。种子说：“下吧，下吧，我要发芽。”禾苗说：“下吧，下吧，我要长大。”果树说：“下吧，下吧，我要开花。”小朋友说：“下吧，下吧，我要种瓜。”滴答，滴答，下雨了，下雨了。",
       "phrases": [
         {
-          "chinese": "下雨了",
-          "english": "it is raining",
-          "pinyin": "xià yǔ le"
+          "chinese": "滴答，滴答，下雨了。",
+          "english": "Pitter-patter, pitter-patter, it is raining.",
+          "pinyin": "dī dā，dī dā，xià yǔ le。"
         },
         {
-          "chinese": "我要发芽",
-          "english": "I want to sprout",
-          "pinyin": "wǒ yào fā yá"
+          "chinese": "种子说：“下吧，下吧，我要发芽。”",
+          "english": "The seed says: “Fall, rain, fall, I want to sprout.”",
+          "pinyin": "zhǒng zi shuō：“xià ba，xià ba，wǒ yào fā yá。”"
         },
         {
-          "chinese": "我要开花",
-          "english": "I want to bloom",
-          "pinyin": "wǒ yào kāi huā"
+          "chinese": "禾苗说：“下吧，下吧，我要长大。”",
+          "english": "The seedling says: “Fall, rain, fall, I want to grow big.”",
+          "pinyin": "hé miáo shuō：“xià ba，xià ba，wǒ yào zhǎng dà。”"
         },
         {
-          "chinese": "我要种瓜",
-          "english": "I want to plant melons",
-          "pinyin": "wǒ yào zhòng guā"
+          "chinese": "果树说：“下吧，下吧，我要开花。”",
+          "english": "The fruit tree says: “Fall, rain, fall, I want to bloom.”",
+          "pinyin": "guǒ shù shuō：“xià ba，xià ba，wǒ yào kāi huā。”"
+        },
+        {
+          "chinese": "小朋友说：“下吧，下吧，我要种瓜。”",
+          "english": "The children say: “Fall, rain, fall, I want to plant melons.”",
+          "pinyin": "xiǎo péng you shuō：“xià ba，xià ba，wǒ yào zhòng guā。”"
+        },
+        {
+          "chinese": "我要种瓜。",
+          "english": "I want to plant melons.",
+          "pinyin": "wǒ yào zhòng guā。"
         }
       ],
       "build": [
@@ -414,7 +424,269 @@
         "要",
         "发芽",
         "。"
-      ]
+      ],
+      "study": {
+        "characters": [
+          {
+            "char": "种",
+            "pinyin": "zhǒng / zhòng",
+            "meaning": "seed (zhǒng); to plant (zhòng)",
+            "strokes": 9,
+            "radical": "禾 (禾木旁)",
+            "structure": "禾 + 中",
+            "words": ["种子", "种瓜", "种花", "种草", "种树"]
+          },
+          {
+            "char": "吧",
+            "pinyin": "ba",
+            "meaning": "let’s; go ahead (suggestion particle)",
+            "strokes": 7,
+            "radical": "口 (口字旁)",
+            "structure": "口 + 巴",
+            "words": ["下吧", "来吧", "去吧", "吃吧", "走吧"]
+          },
+          {
+            "char": "要",
+            "pinyin": "yào",
+            "meaning": "to want; going to",
+            "strokes": 9,
+            "radical": "覀 (西字头儿)",
+            "structure": "覀 + 女",
+            "words": ["我要", "要发芽", "要种花", "要去公园"]
+          },
+          {
+            "char": "发",
+            "pinyin": "fā",
+            "meaning": "to sprout; to send out",
+            "strokes": 5,
+            "radical": "又",
+            "structure": "5画 · 第3画是横撇",
+            "words": ["发芽", "出发", "发火"]
+          },
+          {
+            "char": "芽",
+            "pinyin": "yá",
+            "meaning": "sprout; bud",
+            "strokes": 7,
+            "radical": "艹 (草字头)",
+            "structure": "艹 + 牙",
+            "words": ["发芽", "春芽"]
+          },
+          {
+            "char": "苗",
+            "pinyin": "miáo",
+            "meaning": "seedling; young plant",
+            "strokes": 8,
+            "radical": "艹 (草字头)",
+            "structure": "艹 + 田",
+            "words": ["禾苗", "树苗"]
+          },
+          {
+            "char": "树",
+            "pinyin": "shù",
+            "meaning": "tree",
+            "strokes": 9,
+            "radical": "木 (木字旁)",
+            "structure": "木 + 又 + 寸",
+            "words": ["果树", "树苗", "小树", "树木", "种树"]
+          },
+          {
+            "char": "瓜",
+            "pinyin": "guā",
+            "meaning": "melon; gourd",
+            "strokes": 5,
+            "radical": "瓜 (瓜字旁)",
+            "structure": "5画 · 第3画是竖提",
+            "words": ["种瓜", "西瓜", "冬瓜", "南瓜", "黄瓜"]
+          }
+        ],
+        "radicals": [
+          {
+            "radical": "覀",
+            "name": "西字头儿 (xīzìtóur)",
+            "example": "要",
+            "note": "New Lesson 10 radical on top of 要 (9 strokes)"
+          },
+          {
+            "radical": "瓜",
+            "name": "瓜字旁 (guāzìpáng)",
+            "example": "瓜",
+            "note": "New Lesson 10 radical: 瓜 is both a character and a radical (5 strokes)"
+          },
+          {
+            "radical": "艹",
+            "name": "草字头 (cǎozìtóu)",
+            "example": "芽、苗、花、草",
+            "note": "Grass/plant top radical in 芽 (sprout) and 苗 (seedling)"
+          },
+          {
+            "radical": "禾",
+            "name": "禾木旁 (hémùpáng)",
+            "example": "种、禾、秋",
+            "note": "Grain radical on the left of 种 (seed / to plant)"
+          },
+          {
+            "radical": "木",
+            "name": "木字旁 (mùzìpáng)",
+            "example": "树、果、校",
+            "note": "Tree/wood radical on the left of 树 (tree)"
+          }
+        ],
+        "readAloud": [
+          {
+            "label": "种 (zhǒng / zhòng)",
+            "words": ["种子", "种花", "种瓜", "种草", "种树"]
+          },
+          {
+            "label": "吧 (ba)",
+            "words": ["来吧", "去吧", "吃吧", "走吧"]
+          },
+          {
+            "label": "要 (yào)",
+            "words": ["要种花", "要去公园", "要买玩具", "要看书"]
+          },
+          {
+            "label": "发 (fā)",
+            "words": ["出发", "发火", "发芽"]
+          },
+          {
+            "label": "苗 · 树 (miáo · shù)",
+            "words": ["禾苗", "树苗", "小树", "树木"]
+          },
+          {
+            "label": "瓜 · 果 (guā · guǒ)",
+            "words": ["西瓜", "冬瓜", "南瓜", "黄瓜", "果树", "果园", "水果"]
+          }
+        ],
+        "sentences": [
+          {
+            "chinese": "小朋友一天一天长大了。",
+            "pinyin": "xiǎo péng you yì tiān yì tiān zhǎng dà le。",
+            "english": "The children grow bigger day by day."
+          },
+          {
+            "chinese": "小树一天一天长高了。",
+            "pinyin": "xiǎo shù yì tiān yì tiān zhǎng gāo le。",
+            "english": "The little tree grows taller day by day."
+          }
+        ],
+        "patterns": [
+          {
+            "chinese": "种子要发芽。",
+            "pinyin": "zhǒng zi yào fā yá。",
+            "english": "The seed wants to sprout."
+          },
+          {
+            "chinese": "我们要学中文。",
+            "pinyin": "wǒ men yào xué zhōng wén。",
+            "english": "We want to learn Chinese."
+          },
+          {
+            "chinese": "我要种瓜。",
+            "pinyin": "wǒ yào zhòng guā。",
+            "english": "I want to plant melons."
+          },
+          {
+            "chinese": "我要画画儿。",
+            "pinyin": "wǒ yào huà huàr。",
+            "english": "I want to draw pictures."
+          },
+          {
+            "chinese": "我要去公园。",
+            "pinyin": "wǒ yào qù gōng yuán。",
+            "english": "I want to go to the park."
+          },
+          {
+            "chinese": "我要洗手。",
+            "pinyin": "wǒ yào xǐ shǒu。",
+            "english": "I want to wash my hands."
+          },
+          {
+            "chinese": "我要收拾房间。",
+            "pinyin": "wǒ yào shōu shi fáng jiān。",
+            "english": "I want to tidy the room."
+          }
+        ],
+        "dialogue": [
+          {
+            "speaker": "方方",
+            "chinese": "你看，下雨了。",
+            "pinyin": "nǐ kàn，xià yǔ le。",
+            "english": "Look, it is raining."
+          },
+          {
+            "speaker": "云云",
+            "chinese": "这是春雨。我喜欢春雨。",
+            "pinyin": "zhè shì chūn yǔ。wǒ xǐ huan chūn yǔ。",
+            "english": "This is spring rain. I like spring rain."
+          },
+          {
+            "speaker": "方方",
+            "chinese": "为什么？",
+            "pinyin": "wèi shén me？",
+            "english": "Why?"
+          },
+          {
+            "speaker": "云云",
+            "chinese": "有了春雨，种子才会发芽，果树才会开花。",
+            "pinyin": "yǒu le chūn yǔ，zhǒng zi cái huì fā yá，guǒ shù cái huì kāi huā。",
+            "english": "With spring rain, seeds can sprout and fruit trees can bloom."
+          },
+          {
+            "speaker": "方方",
+            "chinese": "春雨的作用真大！",
+            "pinyin": "chūn yǔ de zuò yòng zhēn dà！",
+            "english": "Spring rain is so helpful!"
+          },
+          {
+            "speaker": "云云",
+            "chinese": "下星期天，我们去种瓜，好吗？",
+            "pinyin": "xià xīng qī tiān，wǒ men qù zhòng guā，hǎo ma？",
+            "english": "Next Sunday, let’s go plant melons, okay?"
+          },
+          {
+            "speaker": "方方",
+            "chinese": "种什么瓜？",
+            "pinyin": "zhòng shén me guā？",
+            "english": "Plant what kind of melon?"
+          },
+          {
+            "speaker": "云云",
+            "chinese": "种西瓜。你喜欢吃西瓜吗？",
+            "pinyin": "zhòng xī guā。nǐ xǐ huan chī xī guā ma？",
+            "english": "Plant watermelons. Do you like eating watermelon?"
+          },
+          {
+            "speaker": "方方",
+            "chinese": "我很喜欢。",
+            "pinyin": "wǒ hěn xǐ huan。",
+            "english": "I like it very much."
+          },
+          {
+            "speaker": "云云",
+            "chinese": "有了春雨，我们种的西瓜会长得很快很快。",
+            "pinyin": "yǒu le chūn yǔ，wǒ men zhòng de xī guā huì zhǎng de hěn kuài hěn kuài。",
+            "english": "With spring rain, the watermelons we plant will grow very, very fast."
+          }
+        ],
+        "reading": {
+          "title": "种子",
+          "pinyinTitle": "Zhǒng zi",
+          "englishTitle": "Seeds",
+          "lines": [
+            {
+              "chinese": "小种子，睡在泥巴里，伸伸腰，钻出泥巴看天、看地。",
+              "pinyin": "xiǎo zhǒng zi，shuì zài ní ba lǐ，shēn shēn yāo，zuān chū ní ba kàn tiān、kàn dì。",
+              "english": "Little seed, sleeping in the mud, stretches its waist and pokes out of the mud to see the sky and the earth."
+            },
+            {
+              "chinese": "春风吹，春雨下，小种子，不怕风吹，不怕雨打，一天一天长大，长成小树苗，开花又结瓜。",
+              "pinyin": "chūn fēng chuī，chūn yǔ xià，xiǎo zhǒng zi，bú pà fēng chuī，bú pà yǔ dǎ，yì tiān yì tiān zhǎng dà，zhǎng chéng xiǎo shù miáo，kāi huā yòu jiē guā。",
+              "english": "The spring breeze blows, the spring rain falls; the little seed is not afraid of wind or rain, growing day by day into a young sapling that blooms and bears melons."
+            }
+          ]
+        }
+      }
     },
     {
       "number": 11,
@@ -427,24 +699,34 @@
       "text": "古老的中国有一条江，它的名字叫长江。古老的中国有一条河，它的名字叫黄河。长江是中国最长的江，黄河是中国的母亲河。它们从西流到东，哺育着中华大地。我们爱长江，我们爱黄河。",
       "phrases": [
         {
-          "chinese": "它的名字叫长江。",
-          "english": "Its name is the Yangtze River.",
-          "pinyin": "tā de míng zì jiào cháng jiāng。"
+          "chinese": "古老的中国有一条江，它的名字叫长江。",
+          "english": "Ancient China has a great river. Its name is the Yangtze River.",
+          "pinyin": "gǔ lǎo de zhōng guó yǒu yì tiáo jiāng，tā de míng zi jiào cháng jiāng。"
         },
         {
-          "chinese": "它的名字叫黄河。",
-          "english": "Its name is the Yellow River.",
-          "pinyin": "tā de míng zì jiào huáng hé。"
+          "chinese": "古老的中国有一条河，它的名字叫黄河。",
+          "english": "Ancient China has a river. Its name is the Yellow River.",
+          "pinyin": "gǔ lǎo de zhōng guó yǒu yì tiáo hé，tā de míng zi jiào huáng hé。"
         },
         {
-          "chinese": "从西流到东",
-          "english": "flow from west to east",
-          "pinyin": "cóng xī liú dào dōng"
+          "chinese": "长江是中国最长的江，黄河是中国的母亲河。",
+          "english": "The Yangtze is China’s longest river, and the Yellow River is China’s mother river.",
+          "pinyin": "cháng jiāng shì zhōng guó zuì cháng de jiāng，huáng hé shì zhōng guó de mǔ qīn hé。"
         },
         {
-          "chinese": "我们爱长江",
-          "english": "we love the Yangtze River",
-          "pinyin": "wǒ men ài cháng jiāng"
+          "chinese": "它们从西流到东，哺育着中华大地。",
+          "english": "They flow from west to east, nourishing the land of China.",
+          "pinyin": "tā men cóng xī liú dào dōng，bǔ yù zhe zhōng huá dà dì。"
+        },
+        {
+          "chinese": "我们爱长江，我们爱黄河。",
+          "english": "We love the Yangtze River. We love the Yellow River.",
+          "pinyin": "wǒ men ài cháng jiāng，wǒ men ài huáng hé。"
+        },
+        {
+          "chinese": "长江从西流到东。",
+          "english": "The Yangtze River flows from west to east.",
+          "pinyin": "cháng jiāng cóng xī liú dào dōng。"
         }
       ],
       "build": [
@@ -452,7 +734,370 @@
         "爱",
         "长江",
         "。"
-      ]
+      ],
+      "study": {
+        "labels": {
+          "sentences": "句子 · Key sentences (pp. 82, 85)",
+          "patterns": "Practise the textbook p. 85 patterns “从……到……” (from … to …) and “最……的……是……” (the most … is …).",
+          "dialogue": "对话 · Rivers conversation (p. 86)",
+          "readingPage": "p. 87",
+          "questions": "想一想，说一说 · 看一看，说一说 (p. 86)"
+        },
+        "characters": [
+          {
+            "char": "江",
+            "pinyin": "jiāng",
+            "meaning": "big river",
+            "strokes": 6,
+            "radical": "氵 (三点水)",
+            "structure": "氵 + 工",
+            "words": ["长江", "江河", "江水", "大江"]
+          },
+          {
+            "char": "古",
+            "pinyin": "gǔ",
+            "meaning": "ancient; old",
+            "strokes": 5,
+            "radical": "十",
+            "structure": "十 + 口",
+            "words": ["古老", "古老的中国"]
+          },
+          {
+            "char": "国",
+            "pinyin": "guó",
+            "meaning": "country",
+            "strokes": 8,
+            "radical": "囗 (国字框)",
+            "structure": "囗 + 玉",
+            "words": ["中国", "外国", "国家"]
+          },
+          {
+            "char": "条",
+            "pinyin": "tiáo",
+            "meaning": "measure word for long, thin things",
+            "strokes": 7,
+            "radical": "夂 (折文)",
+            "structure": "夂 + 朩",
+            "words": ["一条江", "一条河", "两条鱼"]
+          },
+          {
+            "char": "它",
+            "pinyin": "tā",
+            "meaning": "it",
+            "strokes": 5,
+            "radical": "宀 (宝盖)",
+            "structure": "宀 + 匕",
+            "words": ["它们", "它的名字"]
+          },
+          {
+            "char": "名",
+            "pinyin": "míng",
+            "meaning": "name",
+            "strokes": 6,
+            "radical": "夕 (夕字旁)",
+            "structure": "夕 + 口",
+            "words": ["名字", "有名"]
+          },
+          {
+            "char": "叫",
+            "pinyin": "jiào",
+            "meaning": "to be called; to call",
+            "strokes": 5,
+            "radical": "口 (口字旁)",
+            "structure": "口 + 丩",
+            "words": ["叫什么", "叫长江"]
+          },
+          {
+            "char": "长",
+            "pinyin": "cháng / zhǎng",
+            "meaning": "long (cháng); to grow (zhǎng)",
+            "strokes": 4,
+            "radical": "长",
+            "structure": "4画 · 第一画是撇",
+            "words": ["长江", "最长", "长大"]
+          },
+          {
+            "char": "最",
+            "pinyin": "zuì",
+            "meaning": "most",
+            "strokes": 12,
+            "radical": "曰 (曰字头)",
+            "structure": "曰 + 取",
+            "words": ["最长", "最大", "最好看"]
+          },
+          {
+            "char": "母",
+            "pinyin": "mǔ",
+            "meaning": "mother",
+            "strokes": 5,
+            "radical": "母",
+            "structure": "5画 · 第二画是横折钩",
+            "words": ["母亲", "母亲河"]
+          },
+          {
+            "char": "亲",
+            "pinyin": "qīn",
+            "meaning": "dear; parent; close relative",
+            "strokes": 9,
+            "radical": "立 (立字头)",
+            "structure": "立 + 朩",
+            "words": ["母亲", "父亲", "双亲", "亲人"]
+          },
+          {
+            "char": "从",
+            "pinyin": "cóng",
+            "meaning": "from",
+            "strokes": 4,
+            "radical": "人",
+            "structure": "人 + 人",
+            "words": ["从西流到东", "从左写到右"]
+          },
+          {
+            "char": "着",
+            "pinyin": "zhe",
+            "meaning": "shows an action going on (-ing)",
+            "strokes": 11,
+            "radical": "⺶ (羊字头)",
+            "structure": "⺶ + 目",
+            "words": ["写着字", "唱着歌", "看着书"]
+          },
+          {
+            "char": "华",
+            "pinyin": "huá",
+            "meaning": "China; splendid",
+            "strokes": 6,
+            "radical": "十",
+            "structure": "化 + 十",
+            "words": ["中华", "华人", "华夏"]
+          }
+        ],
+        "radicals": [
+          {
+            "radical": "夕",
+            "name": "夕字旁 (xīzìpáng)",
+            "example": "名、多",
+            "note": "New Lesson 11 radical on top of 名 (name)"
+          },
+          {
+            "radical": "曰",
+            "name": "曰字头 (yuēzìtóu)",
+            "example": "最",
+            "note": "New Lesson 11 radical on top of 最 (most, 12 strokes)"
+          },
+          {
+            "radical": "母",
+            "name": "母字 (mǔzì)",
+            "example": "母、每",
+            "note": "New Lesson 11 radical: 母 is both a character and a radical"
+          },
+          {
+            "radical": "⺶",
+            "name": "羊字头 (yángzìtóu)",
+            "example": "着、美",
+            "note": "New Lesson 11 radical on top of 着 (-ing)"
+          },
+          {
+            "radical": "氵",
+            "name": "三点水 (sāndiǎnshuǐ)",
+            "example": "江、河、流、海",
+            "note": "Water radical — every river word has it!"
+          },
+          {
+            "radical": "囗",
+            "name": "国字框 (guózìkuàng)",
+            "example": "国、园、四",
+            "note": "An enclosing box around 玉 in 国"
+          }
+        ],
+        "readAloud": [
+          {
+            "label": "江 · 河 (jiāng · hé)",
+            "words": ["长江", "江水", "江河", "黄河", "古老"]
+          },
+          {
+            "label": "国 (guó)",
+            "words": ["中国", "外国", "国家"]
+          },
+          {
+            "label": "条 (tiáo)",
+            "words": ["一条江", "两条鱼"]
+          },
+          {
+            "label": "它 · 名 (tā · míng)",
+            "words": ["它们", "有名", "名字", "他叫什么名字？"]
+          },
+          {
+            "label": "最 (zuì)",
+            "words": ["最长", "最多", "最少", "最大", "最小", "最远", "最高兴", "最热闹", "最好看"]
+          },
+          {
+            "label": "亲 (qīn)",
+            "words": ["母亲", "父亲", "双亲", "亲人"]
+          },
+          {
+            "label": "从……到…… (cóng … dào …)",
+            "words": ["从西流到东", "从北流到南", "从左写到右", "从上看到下", "从东走到西", "从南飞到北"]
+          },
+          {
+            "label": "着 · 华 (zhe · huá)",
+            "words": ["写着字", "唱着歌", "看着书", "中华", "华夏", "华人"]
+          }
+        ],
+        "sentences": [
+          {
+            "chinese": "长江从西流到东。",
+            "pinyin": "cháng jiāng cóng xī liú dào dōng。",
+            "english": "The Yangtze River flows from west to east."
+          },
+          {
+            "chinese": "最长的河是长江。",
+            "pinyin": "zuì cháng de hé shì cháng jiāng。",
+            "english": "The longest river is the Yangtze."
+          }
+        ],
+        "patterns": [
+          {
+            "chinese": "长江从西流到东。",
+            "pinyin": "cháng jiāng cóng xī liú dào dōng。",
+            "english": "The Yangtze River flows from west to east."
+          },
+          {
+            "chinese": "我从家里走到学校。",
+            "pinyin": "wǒ cóng jiā lǐ zǒu dào xué xiào。",
+            "english": "I walk from home to school."
+          },
+          {
+            "chinese": "那条河从北流到南。",
+            "pinyin": "nà tiáo hé cóng běi liú dào nán。",
+            "english": "That river flows from north to south."
+          },
+          {
+            "chinese": "火车从南开到北。",
+            "pinyin": "huǒ chē cóng nán kāi dào běi。",
+            "english": "The train goes from south to north."
+          },
+          {
+            "chinese": "小鸟从北飞到南。",
+            "pinyin": "xiǎo niǎo cóng běi fēi dào nán。",
+            "english": "The little bird flies from north to south."
+          },
+          {
+            "chinese": "最长的河是长江。",
+            "pinyin": "zuì cháng de hé shì cháng jiāng。",
+            "english": "The longest river is the Yangtze."
+          },
+          {
+            "chinese": "最亲的人是妈妈。",
+            "pinyin": "zuì qīn de rén shì mā ma。",
+            "english": "The dearest person is Mum."
+          }
+        ],
+        "dialogue": [
+          {
+            "speaker": "明明",
+            "chinese": "中国最长的江是什么江？",
+            "pinyin": "zhōng guó zuì cháng de jiāng shì shén me jiāng？",
+            "english": "What is China’s longest river?"
+          },
+          {
+            "speaker": "方方",
+            "chinese": "长江。",
+            "pinyin": "cháng jiāng。",
+            "english": "The Yangtze River."
+          },
+          {
+            "speaker": "明明",
+            "chinese": "长江从南流到北吗？",
+            "pinyin": "cháng jiāng cóng nán liú dào běi ma？",
+            "english": "Does the Yangtze flow from south to north?"
+          },
+          {
+            "speaker": "方方",
+            "chinese": "不是。它是从西流到东。",
+            "pinyin": "bú shì。tā shì cóng xī liú dào dōng。",
+            "english": "No. It flows from west to east."
+          },
+          {
+            "speaker": "明明",
+            "chinese": "中国还有一条河，叫黄河，是吗？",
+            "pinyin": "zhōng guó hái yǒu yì tiáo hé，jiào huáng hé，shì ma？",
+            "english": "China also has a river called the Yellow River, right?"
+          },
+          {
+            "speaker": "方方",
+            "chinese": "对。它也是从西流到东的。",
+            "pinyin": "duì。tā yě shì cóng xī liú dào dōng de。",
+            "english": "Yes. It also flows from west to east."
+          },
+          {
+            "speaker": "明明",
+            "chinese": "老师说，它还是中国的母亲河呢。",
+            "pinyin": "lǎo shī shuō，tā hái shì zhōng guó de mǔ qīn hé ne。",
+            "english": "The teacher says it is also China’s mother river."
+          },
+          {
+            "speaker": "方方",
+            "chinese": "那为什么叫母亲河？",
+            "pinyin": "nà wèi shén me jiào mǔ qīn hé？",
+            "english": "Then why is it called the mother river?"
+          },
+          {
+            "speaker": "明明",
+            "chinese": "我不告诉你，你看看书吧！",
+            "pinyin": "wǒ bú gào su nǐ，nǐ kàn kan shū ba！",
+            "english": "I won’t tell you. Go and read the book!"
+          }
+        ],
+        "questions": [
+          {
+            "chinese": "中国最长的江叫什么？",
+            "pinyin": "zhōng guó zuì cháng de jiāng jiào shén me？",
+            "english": "What is China’s longest river called? → 中国最长的江叫长江。"
+          },
+          {
+            "chinese": "什么河从西流到东？",
+            "pinyin": "shén me hé cóng xī liú dào dōng？",
+            "english": "Which rivers flow from west to east? → 长江和黄河都从西流到东。"
+          },
+          {
+            "chinese": "你家里谁最高？",
+            "pinyin": "nǐ jiā lǐ shéi zuì gāo？",
+            "english": "Who is the tallest in your family?"
+          },
+          {
+            "chinese": "你家里谁最小？",
+            "pinyin": "nǐ jiā lǐ shéi zuì xiǎo？",
+            "english": "Who is the youngest in your family?"
+          },
+          {
+            "chinese": "你家里谁最老？",
+            "pinyin": "nǐ jiā lǐ shéi zuì lǎo？",
+            "english": "Who is the oldest in your family?"
+          }
+        ],
+        "reading": {
+          "title": "泉水和大海",
+          "pinyinTitle": "Quánshuǐ hé dàhǎi",
+          "englishTitle": "Spring Water and the Sea",
+          "lines": [
+            {
+              "chinese": "泉水泉水你到哪里去？泉水说：我要流进小溪里。",
+              "pinyin": "quán shuǐ quán shuǐ nǐ dào nǎ li qù？quán shuǐ shuō：wǒ yào liú jìn xiǎo xī li。",
+              "english": "Spring water, spring water, where are you going? The spring water says: I want to flow into the little stream."
+            },
+            {
+              "chinese": "小溪小溪你到哪里去？小溪说：我要流进江河里。",
+              "pinyin": "xiǎo xī xiǎo xī nǐ dào nǎ li qù？xiǎo xī shuō：wǒ yào liú jìn jiāng hé li。",
+              "english": "Little stream, little stream, where are you going? The stream says: I want to flow into the rivers."
+            },
+            {
+              "chinese": "江河江河你到哪里去？江河说：我要流进大海里。",
+              "pinyin": "jiāng hé jiāng hé nǐ dào nǎ li qù？jiāng hé shuō：wǒ yào liú jìn dà hǎi li。",
+              "english": "Rivers, rivers, where are you going? The rivers say: we want to flow into the big sea."
+            }
+          ]
+        }
+      }
     },
     {
       "number": 12,

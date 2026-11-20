@@ -1,12 +1,13 @@
 import { evaluateSpeechAttempt } from './speech-check.mjs';
 import { prepareBrowserRecognizer, releaseBrowserRecognizer, transcribeInBrowser } from './browser-asr.mjs';
 import { recordedAudioToSamples } from './audio-prep.mjs';
-import { tokenizePhrase, wordMeanings, characterMeanings } from './word-study.mjs?v=20261008-workbook';
+import { tokenizePhrase, wordMeanings, characterMeanings, phraseMeanings } from './word-study.mjs?v=20261030-lesson11';
 import { chooseChineseVoice, voicePitch } from './voice-style.mjs';
 import { renderTranscript, transcriptPinyin } from './transcript-pinyin.mjs';
-import { buildLessonExercises } from './exercise-data.mjs';
-import { buildWorkbookHomework } from './workbook-homework.mjs';
-import { readProgress, saveProgress as persistProgress } from './progress-store.mjs?v=20261008-workbook';
+import { buildLessonExercises } from './exercise-data.mjs?v=20261030-lesson11';
+import { buildWorkbookHomework } from './workbook-homework.mjs?v=20261030-lesson11';
+import { readProgress, saveProgress as persistProgress } from './progress-store.mjs?v=20261030-lesson11';
+import { createPracticeGames } from './practice-games-view.mjs?v=20261030-lesson11';
 
 const app = document.getElementById('app');
 const toastEl = document.getElementById('toast');
@@ -16,6 +17,8 @@ let book;
 let toastTimer;
 let activeRecognition = null;
 let activeCapture = null;
+// Chrome exposes SpeechRecognitionPhrase, but its default cloud recognizer rejects phrase hints.
+let speechPhrasesSupported = true;
 let wordWriters = [];
 let wordTrigger = null;
 
@@ -41,10 +44,10 @@ const state = {
   clozeSelected: null, clozeLastChoice: null, clozeWrongOptions: new Set(),
   dialogueSelected: null, dialogueLastChoice: null, dialogueWrongOptions: new Set(),
   toneSelected: null, toneLastChoice: null, toneWrongOptions: new Set(),
-  practice: newPractice(), traceDrawn: false,
+  practice: newPractice(), traceDrawn: false, traceCharacter: null, studyTab: 'chars',
   wordDetail: null,
   homeworkLesson: 1, homeworkMode: 'chinese', homework: null,
-  workbookLesson: 1, workbook: null,
+  workbookLesson: 1, workbookMode: 'core', workbookGuideDay: 'monday', workbookWriteChar: null, workbook: null,
   speechRecognizer: readSpeechRecognizer(), voiceStyle: readVoiceStyle(), settingsReturnView: 'home',
 };
 
@@ -54,6 +57,14 @@ const recognizerLabels = {
   browser: 'Browser speech service',
 };
 const recognizerName = value => value === 'whisper-small' ? 'Whisper Small' : value === 'sherpa' ? 'sherpa-onnx' : 'Browser recognition';
+const games = createPracticeGames({
+  getBook: () => book,
+  getDefaultLesson: () => book.lessons.find(item => !progress.lessons[item.number]?.completed)?.number || 1,
+  speak: (...args) => speak(...args),
+  chime: () => chime(),
+  toast: message => toast(message),
+  requestRender: () => { if (state.view === 'games') render(); },
+});
 function saveSpeechRecognizer(value) {
   state.speechRecognizer = value;
   try { localStorage.setItem(SPEECH_SETTING_KEY, value); }
@@ -161,16 +172,65 @@ function chime() {
   } catch { /* Sound is a bonus; all feedback is visible. */ }
 }
 
+// Keep references to queued utterances: Chrome can garbage-collect them mid-speech and go silent.
+let activeUtterances = [];
+let speakToken = 0;
+// Long passages are read in sentence-sized pieces; some voices stop after ~15 seconds of one utterance.
+function splitForSpeech(text) {
+  const parts = String(text).match(/[^。！？；!?;\n]+[。！？；!?;\n]*/gu) || [String(text)];
+  const chunks = [];
+  for (const part of parts) {
+    if (chunks.length && (chunks[chunks.length - 1] + part).length <= 60) chunks[chunks.length - 1] += part;
+    else chunks.push(part);
+  }
+  return chunks.map(chunk => chunk.trim()).filter(Boolean);
+}
+
 function speak(text, lang = 'zh-CN', rate = null) {
+  if (!text) return;
   if (!('speechSynthesis' in window)) return toast('Speech playback is unavailable in this browser.');
-  speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = lang; utterance.rate = rate ?? (lang.startsWith('zh') ? (state.voiceStyle === 'girl' ? .83 : .78) : .92);
-  const voices = speechSynthesis.getVoices();
+  const synth = window.speechSynthesis;
+  const token = ++speakToken;
+  const wasBusy = synth.speaking || synth.pending;
+  synth.cancel();
+  if (synth.paused) synth.resume();
+  const voices = synth.getVoices();
   const choice = chooseChineseVoice(voices, lang, state.voiceStyle);
-  utterance.voice = choice.voice;
-  if (lang.startsWith('zh')) utterance.pitch = voicePitch(state.voiceStyle, choice.matchedGirlVoice);
-  speechSynthesis.speak(utterance);
+  if (lang.startsWith('zh') && voices.length && !choice.voice) {
+    toast('This device has no Chinese voice installed, so playback may be silent. Add a Chinese (Mandarin) voice in the device’s speech settings.');
+  }
+  let started = false;
+  const build = () => splitForSpeech(text).map(chunk => {
+    const utterance = new SpeechSynthesisUtterance(chunk);
+    utterance.lang = lang; utterance.rate = rate ?? (lang.startsWith('zh') ? (state.voiceStyle === 'girl' ? .83 : .78) : .92);
+    utterance.voice = choice.voice;
+    if (lang.startsWith('zh')) utterance.pitch = voicePitch(state.voiceStyle, choice.matchedGirlVoice);
+    utterance.addEventListener('start', () => { started = true; });
+    utterance.addEventListener('error', event => {
+      if (token !== speakToken || ['interrupted', 'canceled'].includes(event.error)) return;
+      console.warn('Speech playback error:', event.error);
+      toast(event.error === 'not-allowed' ? 'Tap 🔊 again to play the sound.' : `The sound could not play (${event.error}). Check the volume, or reload the page.`);
+    });
+    return utterance;
+  });
+  const play = () => {
+    if (token !== speakToken) return;
+    activeUtterances = build();
+    activeUtterances.forEach(utterance => synth.speak(utterance));
+  };
+  // Chrome and Safari can silently drop an utterance queued in the same moment as cancel().
+  if (wasBusy) setTimeout(play, 80); else play();
+  // Watchdog: if the speech engine is stuck, reset it once and try again.
+  setTimeout(() => {
+    if (token !== speakToken || started || synth.speaking) return;
+    synth.cancel();
+    setTimeout(() => {
+      play();
+      setTimeout(() => {
+        if (token === speakToken && !started && !synth.speaking) toast('No sound? Check the device volume and silent switch, then reload the page if 🔊 still does not play.');
+      }, 2500);
+    }, 120);
+  }, 2000);
 }
 
 function stopListening() {
@@ -262,8 +322,9 @@ function listen(lang, onWords, onError = message => toast(message), contextPhras
   activeRecognition = recognition;
   recognition.lang = lang; recognition.interimResults = false; recognition.maxAlternatives = 5;
   recognition.continuous = false;
-  if (window.SpeechRecognitionPhrase && 'phrases' in recognition && contextPhrases.length) {
-    try { recognition.phrases = contextPhrases.map(phrase => new window.SpeechRecognitionPhrase(phrase, 2)); }
+  let usesPhrases = false;
+  if (speechPhrasesSupported && window.SpeechRecognitionPhrase && 'phrases' in recognition && contextPhrases.length) {
+    try { recognition.phrases = contextPhrases.map(phrase => new window.SpeechRecognitionPhrase(phrase, 2)); usesPhrases = true; }
     catch { /* Context hints are optional in older browsers. */ }
   }
   recognition.onresult = event => {
@@ -278,7 +339,14 @@ function listen(lang, onWords, onError = message => toast(message), contextPhras
   recognition.onerror = event => {
     if (activeRecognition !== recognition) return;
     activeRecognition = null;
+    if (event.error === 'phrases-not-supported' && usesPhrases) {
+      // The recognizer rejected the hints before listening, so retry once without them.
+      speechPhrasesSupported = false;
+      listen(lang, onWords, onError);
+      return;
+    }
     clearToast();
+    console.warn('Speech recognition error:', event.error, event.message || '');
     onError(event.error === 'not-allowed' ? 'Microphone permission was denied.' : event.error === 'no-speech' ? 'I did not hear speech. Try again.' : 'I could not hear that clearly. Try again.');
   };
   recognition.onnomatch = () => {
@@ -300,6 +368,8 @@ function listen(lang, onWords, onError = message => toast(message), contextPhras
 
 function nav(view) {
   stopListening();
+  games.stop();
+  if (view === 'games') games.reset();
   if (state.wordDetail) closeWordDialog();
   if (state.homework) { state.homework.listening = false; state.homework.capturePhase = ''; }
   if (state.workbook?.practice && ['loading', 'listening', 'recording', 'processing'].includes(state.workbook.practice.status)) {
@@ -319,6 +389,7 @@ function startLesson(number) {
   stopListening();
   if (state.wordDetail) closeWordDialog();
   state.lesson = number;
+  games.setLesson(number);
   state.view = 'lesson'; state.step = 'learn'; state.phraseIndex = 0;
   state.quizIndex = 0; state.quizSelected = null; state.quizLastChoice = null; state.quizWrongOptions = new Set(); state.right = 0; state.total = 0;
   state.builderIndex = 0; state.builderSelected = []; state.builderChecked = false; state.builderHint = ''; state.builderAttempted = false;
@@ -329,6 +400,7 @@ function startLesson(number) {
   state.dialogueSelected = null; state.dialogueLastChoice = null; state.dialogueWrongOptions = new Set();
   state.toneSelected = null; state.toneLastChoice = null; state.toneWrongOptions = new Set();
   state.practice = newPractice(); state.traceDrawn = false;
+  state.traceCharacter = lesson().character; state.studyTab = 'chars';
   state.exercises = buildLessonExercises(lesson(), buildEnglish[number]);
   const checkpoint = progress.lessons[number]?.checkpoint;
   if (checkpoint && !progress.lessons[number].completed) {
@@ -395,7 +467,7 @@ function renderHome() {
   return `<section class="hero panel">
     <div class="hero-copy"><div class="eyebrow">Your Chinese adventure</div><h1>Small steps.<br>Big discoveries.</h1>
       <p>Listen, speak, translate, build sentences, explore pictures and tones, and draw characters from <span class="hanzi">《中文》第二册</span>. One cheerful lesson at a time.</p>
-      <div class="hero-actions"><button class="btn btn-primary" data-action="start" data-lesson="${next}">${nextStarted ? `Continue Lesson ${next}` : completed ? 'Keep learning' : 'Start Lesson 1'} <span aria-hidden="true">→</span></button></div>
+      <div class="hero-actions"><button class="btn btn-primary" data-action="start" data-lesson="${next}">${nextStarted ? `Continue Lesson ${next}` : completed ? 'Keep learning' : 'Start Lesson 1'} <span aria-hidden="true">→</span></button><button class="btn btn-light" data-action="games">🎲 Practice games</button></div>
     </div><div class="mascot-scene" aria-hidden="true"><span class="spark one">✦</span><div class="mascot"><div class="mascot-mouth"></div><div class="mascot-top"></div><div class="mascot-tassel"></div></div><span class="spark two">✧</span></div>
   </section>
   <div class="overview"><div><div class="eyebrow">The learning path</div><h2>12 lessons · 4 little worlds</h2></div><div class="progress-badge">★ ${completed} of 12 complete</div></div>
@@ -591,13 +663,20 @@ function lessonCard() {
       ${practiceControls('next-trace', 'Continue to tracing')}`;
   }
   if (state.step === 'trace') {
-    return `<span class="exercise-tag">Character play</span><h2>Trace the character with a finger or mouse</h2><div class="trace-wrap"><span class="trace-guide hanzi">${escapeHtml(current.character)}</span><canvas id="trace-canvas" width="520" height="520" aria-label="Drawing area for ${escapeHtml(current.character)}"></canvas></div>
-      <div class="card-actions"><button class="btn btn-light" data-action="clear-trace">Clear drawing</button><button class="btn btn-primary" data-action="finish-lesson" ${state.traceDrawn ? '' : 'disabled'}>Finish lesson ★</button></div><p class="hint">Draw at least one stroke and compare it with the guide. This activity does not grade handwriting.</p>`;
+    const studyChars = current.study?.characters || [];
+    const activeChar = state.traceCharacter || current.character;
+    const activeMeta = studyChars.find(item => item.char === activeChar);
+    return `<span class="exercise-tag">Character play</span><h2>Trace the character with a finger or mouse</h2>
+      ${studyChars.length ? `<div class="study-char-picker" role="group" aria-label="Lesson characters">${studyChars.map(item => `<button type="button" class="study-char-pill hanzi ${item.char === activeChar ? 'active' : ''}" data-action="select-trace-char" data-char="${escapeHtml(item.char)}">${escapeHtml(item.char)}<small>${escapeHtml(item.pinyin)}</small></button>`).join('')}</div>` : ''}
+      ${activeMeta ? `<div class="study-char-banner"><div><strong class="hanzi">${escapeHtml(activeMeta.char)}</strong> <span>${escapeHtml(activeMeta.pinyin)} · ${escapeHtml(activeMeta.meaning)}</span><small>${activeMeta.strokes} strokes · Radical: ${escapeHtml(activeMeta.radical)} · ${escapeHtml(activeMeta.structure)}</small></div><div class="study-char-actions"><button type="button" class="btn btn-light btn-small" data-action="workbook-hear" data-text="${escapeHtml(activeMeta.char)}">🔊 Hear</button><button type="button" class="btn btn-light btn-small" data-action="word-detail" data-word="${escapeHtml(activeMeta.char)}" data-pinyin="${escapeHtml(activeMeta.pinyin)}" data-meaning="${escapeHtml(activeMeta.meaning)}">🎬 Stroke order</button></div></div>` : ''}
+      <div class="trace-wrap"><span class="trace-guide hanzi">${escapeHtml(activeChar)}</span><canvas id="trace-canvas" width="520" height="520" aria-label="Drawing area for ${escapeHtml(activeChar)}"></canvas></div>
+      <div class="card-actions"><button class="btn btn-light" data-action="clear-trace">Clear drawing</button><button class="btn btn-primary" data-action="finish-lesson" ${state.traceDrawn ? '' : 'disabled'}>Finish lesson ★</button></div><p class="hint">Draw at least one stroke and compare it with the guide. ${studyChars.length ? 'Tap any character pill above to practise all 8 characters in this lesson.' : 'This activity does not grade handwriting.'}</p>`;
   }
   const earned = Math.max(1, Math.min(3, Math.ceil((state.right / Math.max(1, state.total)) * 3)));
+  const charCount = current.study?.characters?.length || 1;
   return `<span class="exercise-tag">Lesson complete</span><div class="result-stars" aria-label="${earned} stars">${'★'.repeat(earned)}${'☆'.repeat(3 - earned)}</div>
-    <h2>Lovely work on <span class="hanzi">${escapeHtml(current.title)}</span>!</h2><p>You spoke, translated, built sentences, matched a picture, finished a dialogue, listened for tones, and drew a character.</p>
-    <div class="result-stats"><span class="stat-pill">${state.right}/${state.total} first-try answers</span><span class="stat-pill">${current.phrases.length} phrases explored</span><span class="stat-pill">1 character drawn</span></div>
+    <h2>Lovely work on <span class="hanzi">${escapeHtml(current.title)}</span>!</h2><p>You spoke, translated, built sentences, matched a picture, finished a dialogue, listened for tones, and practised writing characters.</p>
+    <div class="result-stats"><span class="stat-pill">${state.right}/${state.total} first-try answers</span><span class="stat-pill">${current.phrases.length} phrases explored</span><span class="stat-pill">${charCount} ${charCount === 1 ? 'character' : 'characters'} in lesson</span></div>
     <div class="card-actions"><button class="btn btn-light" data-action="start" data-lesson="${current.number}">Play again</button><button class="btn btn-mint" data-action="lesson-workbook" data-lesson="${current.number}">Workbook homework ✏️</button>${current.number < 12 ? `<button class="btn btn-primary" data-action="start" data-lesson="${current.number + 1}">Next lesson →</button>` : `<button class="btn btn-primary" data-action="home">See my path →</button>`}</div>`;
 }
 
@@ -608,12 +687,77 @@ const buildEnglish = {
   10: 'I want to sprout.', 11: 'We love the Yangtze River.', 12: 'I want to go to the zoo.',
 };
 
+function renderLessonStudy(current) {
+  const study = current.study;
+  if (!study) return '';
+  const tab = state.studyTab || 'chars';
+  const labels = study.labels || {};
+  return `<section class="study-companion panel" aria-label="Lesson ${current.number} textbook companion">
+    <div class="study-head">
+      <div><span class="eyebrow">Textbook companion · Lesson ${current.number}</span><h2>📖 Learn all of <span class="hanzi">《${escapeHtml(current.title)}》</span></h2><p>Tap any character, word, or sentence to hear it spoken aloud and watch its stroke order.</p></div>
+      <button type="button" class="btn btn-light btn-small" data-action="study-speak-text">🔊 Hear whole text</button>
+    </div>
+    <div class="study-tabs" role="tablist">
+      <button type="button" class="study-tab ${tab === 'chars' ? 'active' : ''}" data-action="study-tab" data-tab="chars">生字与部首 · Characters (${study.characters.length})</button>
+      <button type="button" class="study-tab ${tab === 'words' ? 'active' : ''}" data-action="study-tab" data-tab="words">读一读 · Word families</button>
+      <button type="button" class="study-tab ${tab === 'patterns' ? 'active' : ''}" data-action="study-tab" data-tab="patterns">替换句型 · Sentence patterns</button>
+      <button type="button" class="study-tab ${tab === 'dialogue' ? 'active' : ''}" data-action="study-tab" data-tab="dialogue">对话与阅读 · Dialogue & story</button>
+    </div>
+    ${tab === 'chars' ? `<div class="study-section">
+      <div class="study-char-grid">${study.characters.map(item => `<div class="study-char-card">
+        <div class="study-char-top">
+          <button type="button" class="study-big-hanzi hanzi" data-action="word-detail" data-word="${escapeHtml(item.char)}" data-pinyin="${escapeHtml(item.pinyin)}" data-meaning="${escapeHtml(item.meaning)}" title="Watch stroke order for ${escapeHtml(item.char)}">${escapeHtml(item.char)}</button>
+          <div>
+            <div class="study-char-pinyin">${escapeHtml(item.pinyin)}</div>
+            <strong class="study-char-meaning">${escapeHtml(item.meaning)}</strong>
+            <div class="study-char-meta">${item.strokes} strokes · ${escapeHtml(item.radical)} · ${escapeHtml(item.structure)}</div>
+          </div>
+        </div>
+        <div class="study-word-chips">${item.words.map(word => `<button type="button" class="study-chip hanzi" data-action="word-detail" data-word="${escapeHtml(word)}" data-pinyin="${escapeHtml(transcriptPinyin(word))}" data-meaning="${escapeHtml(wordMeanings[word] || phraseMeanings[word] || item.meaning)}">${escapeHtml(word)}</button>`).join('')}</div>
+        <div class="study-card-foot">
+          <button type="button" class="btn btn-light btn-small" data-action="study-speak" data-text="${escapeHtml(item.char)}">🔊 Hear</button>
+          <button type="button" class="btn btn-light btn-small" data-action="word-detail" data-word="${escapeHtml(item.char)}" data-pinyin="${escapeHtml(item.pinyin)}" data-meaning="${escapeHtml(item.meaning)}">🎬 Strokes</button>
+        </div>
+      </div>`).join('')}</div>
+      <h3 class="study-subhead">偏旁部首 · Key radicals in Lesson ${current.number}</h3>
+      <div class="study-radical-grid">${study.radicals.map(rad => `<div class="study-radical-card"><span class="study-radical-symbol hanzi">${escapeHtml(rad.radical)}</span><div><strong>${escapeHtml(rad.name)}</strong><p>Examples: <span class="hanzi">${escapeHtml(rad.example)}</span> · ${escapeHtml(rad.note)}</p></div></div>`).join('')}</div>
+    </div>` : ''}
+    ${tab === 'words' ? `<div class="study-section">
+      <div class="study-family-list">${study.readAloud.map(group => `<div class="study-family-row">
+        <strong class="study-family-label">${escapeHtml(group.label)}</strong>
+        <div class="study-word-chips">${group.words.map(word => `<button type="button" class="study-chip hanzi" data-action="word-detail" data-word="${escapeHtml(word)}" data-pinyin="${escapeHtml(transcriptPinyin(word))}" data-meaning="${escapeHtml(wordMeanings[word] || phraseMeanings[word] || 'Tap to hear and see strokes')}"><span>${escapeHtml(word)}</span><small>${escapeHtml(wordMeanings[word] || phraseMeanings[word] || '')}</small></button>`).join('')}</div>
+      </div>`).join('')}</div>
+      <h3 class="study-subhead">${escapeHtml(labels.sentences || '读一读句子 · Read-aloud sentences (p. 71)')}</h3>
+      <div class="study-sentence-list">${study.sentences.map(item => `<div class="study-sentence-item">${renderSpeakingPhrase(item, 'study-phrase')}<div class="study-sentence-bar"><span>${escapeHtml(item.english)}</span><button type="button" class="btn btn-light btn-small" data-action="study-speak" data-text="${escapeHtml(item.chinese)}">🔊 Hear sentence</button></div></div>`).join('')}</div>
+    </div>` : ''}
+    ${tab === 'patterns' ? `<div class="study-section">
+      <p class="study-intro-note">${labels.patterns ? `<span class="hanzi">${escapeHtml(labels.patterns)}</span> Tap any word for stroke order or play each sentence aloud:` : 'Practice the textbook p. 72 sentence pattern <strong class="hanzi">“要 / 我要……”</strong> (want to / going to). Tap any word for stroke order or play each sentence aloud:'}</p>
+      <div class="study-sentence-list">${study.patterns.map(item => `<div class="study-sentence-item">${renderSpeakingPhrase(item, 'study-phrase')}<div class="study-sentence-bar"><span>${escapeHtml(item.english)}</span><button type="button" class="btn btn-light btn-small" data-action="study-speak" data-text="${escapeHtml(item.chinese)}">🔊 Hear sentence</button></div></div>`).join('')}</div>
+    </div>` : ''}
+    ${tab === 'dialogue' ? `<div class="study-section">
+      <div class="study-subhead-row"><h3 class="study-subhead">${escapeHtml(labels.dialogue || '对话 · Spring Rain Conversation (pp. 72–73)')}</h3></div>
+      <div class="study-dialogue-list">${study.dialogue.map(line => `<div class="study-dialogue-line">
+        <span class="study-speaker hanzi">${escapeHtml(line.speaker)}</span>
+        <div class="study-dialogue-body">${renderSpeakingPhrase(line, 'study-phrase')}<p>${escapeHtml(line.english)}</p></div>
+        <button type="button" class="btn btn-light btn-small" data-action="study-speak" data-text="${escapeHtml(line.chinese)}">🔊 Hear</button>
+      </div>`).join('')}</div>
+      ${study.questions?.length ? `<div class="study-subhead-row"><h3 class="study-subhead">${escapeHtml(labels.questions || '想一想，说一说 · Think and answer')}</h3></div>
+      <div class="study-sentence-list">${study.questions.map(item => `<div class="study-sentence-item">${renderSpeakingPhrase(item, 'study-phrase')}<div class="study-sentence-bar"><span>${escapeHtml(item.english)}</span><button type="button" class="btn btn-light btn-small" data-action="study-speak" data-text="${escapeHtml(item.chinese)}">🔊 Hear question</button></div></div>`).join('')}</div>` : ''}
+      ${study.reading ? `<div class="study-reading-box">
+        <div class="study-subhead-row"><h3 class="study-subhead">阅读 · 《${escapeHtml(study.reading.title)}》 (${escapeHtml(study.reading.englishTitle)} · ${escapeHtml(labels.readingPage || 'p. 74')})</h3><button type="button" class="btn btn-light btn-small" data-action="study-speak" data-text="${escapeHtml(study.reading.lines.map(l => l.chinese).join(''))}">🔊 Hear story</button></div>
+        ${study.reading.lines.map(line => `<div class="study-reading-line"><p class="study-reading-pinyin">${escapeHtml(line.pinyin)}</p><p class="study-reading-hanzi hanzi">${escapeHtml(line.chinese)}</p><p class="study-reading-eng">${escapeHtml(line.english)}</p><button type="button" class="btn btn-light btn-small" data-action="study-speak" data-text="${escapeHtml(line.chinese)}">🔊 Hear paragraph</button></div>`).join('')}
+      </div>` : ''}
+    </div>` : ''}
+  </section>`;
+}
+
 function renderLesson() {
   const current = lesson();
   return `<div class="lesson-shell"><div class="lesson-top"><button class="back" data-action="home">← Learning path</button></div>
     <div class="lesson-progress" role="progressbar" aria-valuenow="${lessonPercent()}" aria-valuemin="0" aria-valuemax="100" aria-label="Lesson progress"><span style="width:${lessonPercent()}%"></span></div>
     <div class="lesson-meta"><p class="eyebrow">Unit ${current.unit} · Lesson ${current.number} · textbook p. ${current.page}</p><h1 class="hanzi">${escapeHtml(current.title)}</h1><p>${escapeHtml(current.englishTitle)}</p></div>
     <section class="exercise-card panel" aria-live="polite">${lessonCard()}</section>
+    ${renderLessonStudy(current)}
   </div>`;
 }
 
@@ -748,22 +892,57 @@ function renderReview() {
     </section>`;
 }
 
+const WORKBOOK_DAYS_KEY = 'little-lantern-workbook-days-v1';
+function readWorkbookDays() {
+  try { return JSON.parse(localStorage.getItem(WORKBOOK_DAYS_KEY) || '{}') || {}; }
+  catch { return {}; }
+}
+function saveWorkbookDayDone(lessonNumber, mode) {
+  try {
+    const saved = readWorkbookDays();
+    if (mode === 'all') {
+      for (const dayId of ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'all']) saved[`${lessonNumber}:${dayId}`] = true;
+    } else {
+      saved[`${lessonNumber}:${mode}`] = true;
+    }
+    localStorage.setItem(WORKBOOK_DAYS_KEY, JSON.stringify(saved));
+  } catch { /* Optional day badge persistence. */ }
+}
 const workbookLabels = {
   write: 'Write a character', strokes: 'Count the strokes', parts: 'Build a character',
   spell: 'Choose the word', cloze: 'Fill the blank', order: 'Put words in order', read: 'Read aloud',
 };
-const workbookOptionMeanings = { 画: 'draw', 星期: 'week or weekday', 具: 'tool', 飞: 'fly', 条: 'measure word for long things', 本: 'measure word for books', 告诉: 'tell', 游泳: 'swim', 旅游: 'travel' };
+const workbookOptionMeanings = {
+  画: 'draw', 星期: 'week or weekday', 具: 'tool', 飞: 'fly', 条: 'measure word for long things',
+  本: 'measure word for books', 告诉: 'tell', 游泳: 'swim', 旅游: 'travel', 西爪: 'not a word (爪 is claw; 瓜 is melon)',
+  买花: 'buy flowers', 去公园: 'go to the park',
+  红: 'red', 四: 'four', 工人: 'worker', 功: 'merit; skill', 男: 'male; boy', 作: 'to do; work', 朋: 'friend', 用: 'to use',
+  写到右: 'write (all the way) to the right', 飞到北: 'fly to the north', 开到北: 'drive to the north', 流到东: 'flow to the east',
+  王: 'king', 耳: 'ear', 夂: 'the 折文 radical (as in 冬、条)', 口: 'mouth', 曰: 'the 曰 radical (as in 最)', 囗: 'the enclosing box radical (as in 国)', 夕: 'evening; the 夕 radical (as in 名、多)',
+};
+function workbookCardsForMode(pack, mode) {
+  if (!pack.days || mode === 'core') return pack.cards;
+  if (mode === 'all') return pack.days.flatMap(day => day.cards);
+  return pack.days.find(day => day.id === mode)?.cards || pack.cards;
+}
 const workbookCard = () => state.workbook?.pack.cards[state.workbook.index];
-function startWorkbook(number, replay = false) {
+function startWorkbook(number, replay = false, mode = null) {
   stopListening();
   if (state.wordDetail) closeWordDialog();
   const lessonData = book.lessons.find(item => item.number === number);
   if (!lessonData) return;
-  const saved = progress.workbookHomework[number];
+  const basePack = buildWorkbookHomework(lessonData);
+  const chosenMode = basePack.days ? (mode || state.workbookMode || 'core') : 'core';
   state.workbookLesson = number;
+  state.workbookMode = chosenMode;
+  state.workbookWriteChar = null;
+  const saved = progress.workbookHomework[number];
+  const cards = workbookCardsForMode(basePack, chosenMode);
+  const resumeIndex = chosenMode === 'core' ? (replay || saved?.completed ? 0 : saved?.index || 0) : 0;
   state.workbook = {
-    lesson: number, pack: buildWorkbookHomework(lessonData),
-    index: replay || saved?.completed ? 0 : saved?.index || 0,
+    lesson: number, mode: chosenMode,
+    pack: { ...basePack, cards },
+    index: Math.min(resumeIndex, Math.max(0, cards.length - 1)),
     choice: null, lastChoice: null, wrong: new Set(), selected: [], checked: false,
     drawn: false, hint: '', practice: newPractice(),
   };
@@ -778,10 +957,15 @@ function advanceWorkbook() {
   homework.choice = null; homework.lastChoice = null; homework.wrong = new Set();
   homework.selected = []; homework.checked = false; homework.drawn = false;
   homework.hint = ''; homework.practice = newPractice();
-  progress.workbookHomework[homework.lesson] = {
-    index: homework.index, completed: homework.index === homework.pack.cards.length,
-  };
-  saveProgress();
+  state.workbookWriteChar = null;
+  if (homework.mode === 'core') {
+    progress.workbookHomework[homework.lesson] = {
+      index: homework.index, completed: homework.index === homework.pack.cards.length,
+    };
+    saveProgress();
+  } else if (homework.index === homework.pack.cards.length) {
+    saveWorkbookDayDone(homework.lesson, homework.mode);
+  }
   if (homework.index === homework.pack.cards.length) chime();
   render();
 }
@@ -796,23 +980,32 @@ function workbookChoiceOptions(card) {
 }
 function workbookAnswerNote(card) {
   if (state.workbook.choice === null && !state.workbook.checked) return '';
+  const extraNote = card.note ? `<p class="workbook-extra-note">${escapeHtml(card.note)}</p>` : '';
   const sentence = card.type === 'cloze' ? card.prefix + card.answer + card.suffix
     : card.type === 'order' ? card.answer.join('') : '';
-  if (sentence) return `<div class="workbook-answer"><div class="workbook-answer-pinyin">${escapeHtml(transcriptPinyin(sentence))}</div><div class="workbook-answer-chinese hanzi">${escapeHtml(sentence)}</div><p>${escapeHtml(card.english)}</p><button class="btn btn-light btn-small" data-action="workbook-hear" data-text="${escapeHtml(sentence)}">🔊 Hear it</button></div>`;
-  if (card.type === 'strokes') return `<div class="workbook-answer"><strong class="hanzi">${escapeHtml(card.character)}</strong><p>${card.count} strokes</p></div>`;
-  const meaning = card.meaning || (card.type === 'spell' ? wordMeanings[card.answer] : characterMeanings[card.answer] || wordMeanings[card.answer]);
-  return `<div class="workbook-answer"><strong class="hanzi">${escapeHtml(card.answer)}</strong>${meaning ? `<p>${escapeHtml(meaning)}</p>` : ''}</div>`;
+  if (sentence) return `<div class="workbook-answer"><div class="workbook-answer-pinyin">${escapeHtml(transcriptPinyin(sentence))}</div><div class="workbook-answer-chinese hanzi">${escapeHtml(sentence)}</div><p>${escapeHtml(card.english)}</p>${extraNote}<button class="btn btn-light btn-small" data-action="workbook-hear" data-text="${escapeHtml(sentence)}">🔊 Hear it</button></div>`;
+  if (card.type === 'strokes') return `<div class="workbook-answer"><strong class="hanzi">${escapeHtml(card.character)}</strong><p>${card.count} strokes</p>${extraNote}</div>`;
+  const meaning = card.meaning || (card.type === 'spell' ? wordMeanings[card.answer] || characterMeanings[card.answer] : characterMeanings[card.answer] || wordMeanings[card.answer]);
+  return `<div class="workbook-answer"><strong class="hanzi">${escapeHtml(card.answer)}</strong>${meaning ? `<p>${escapeHtml(meaning)}</p>` : ''}${extraNote}</div>`;
 }
 function renderWorkbookTask(card) {
   const homework = state.workbook;
-  if (card.type === 'write') return `<h2>Write <span class="hanzi">${escapeHtml(card.character)}</span></h2>
-    <p>Trace this character in the square, then compare it with the guide.</p>
-    <div class="trace-wrap workbook-trace"><span class="trace-guide hanzi">${escapeHtml(card.character)}</span><canvas id="workbook-trace-canvas" width="520" height="520" aria-label="Drawing area for ${escapeHtml(card.character)}"></canvas></div>
-    <div class="card-actions"><button class="btn btn-light" data-action="workbook-clear-drawing">Clear drawing</button><button class="btn btn-primary" data-action="workbook-next" ${homework.drawn ? '' : 'disabled'}>Continue →</button></div><p class="hint">At least one stroke unlocks Continue. Your handwriting is not automatically graded.</p>`;
-  if (card.type === 'strokes') return `<h2>How many strokes?</h2><div class="workbook-big-char hanzi">${escapeHtml(card.character)}</div><p>Count each pen stroke in this character.</p>${workbookChoiceOptions(card)}${workbookFeedback(card)}${homework.choice !== null ? workbookAnswerNote(card) : ''}`;
-  if (card.type === 'parts') return `<h2>Put the parts together</h2><div class="workbook-parts hanzi"><span>${escapeHtml(card.pieces[0])}</span><b>+</b><span>${escapeHtml(card.pieces[1])}</span><b>=</b><span>?</span></div><p>Which character do these parts make?</p>${workbookChoiceOptions(card)}${workbookFeedback(card)}${homework.choice !== null ? workbookAnswerNote(card) : ''}`;
-  if (card.type === 'spell') return `<h2>Choose the Chinese word</h2><p class="workbook-clue">${escapeHtml(wordMeanings[card.answer] || 'Listen and find the matching word.')}</p><button class="btn btn-light btn-small" data-action="workbook-hear" data-text="${escapeHtml(card.answer)}">🔊 Hear the word</button>${workbookChoiceOptions(card)}${workbookFeedback(card)}${homework.choice !== null ? workbookAnswerNote(card) : ''}`;
-  if (card.type === 'cloze') return `<h2>Fill the blank</h2><div class="workbook-sentence hanzi">${escapeHtml(card.prefix)}<span class="workbook-blank">?</span>${escapeHtml(card.suffix)}</div><p>Choose the missing Chinese word.</p>${workbookChoiceOptions(card)}${workbookFeedback(card)}${homework.choice !== null ? workbookAnswerNote(card) : ''}`;
+  if (card.type === 'write') {
+    const chars = card.characters?.length ? card.characters : [card.character];
+    const activeChar = state.workbookWriteChar && chars.includes(state.workbookWriteChar) ? state.workbookWriteChar : chars[0];
+    const activeMeaning = characterMeanings[activeChar] || wordMeanings[activeChar] || '';
+    const activePinyin = transcriptPinyin(activeChar);
+    return `<h2>Write <span class="hanzi">${escapeHtml(activeChar)}</span></h2>
+      <p>${escapeHtml(card.prompt || 'Trace this character in the square, then compare it with the guide.')}</p>
+      ${chars.length > 1 ? `<div class="study-char-picker" role="group" aria-label="Workbook characters to write">${chars.map(ch => `<button type="button" class="study-char-pill hanzi ${ch === activeChar ? 'active' : ''}" data-action="workbook-select-write-char" data-char="${escapeHtml(ch)}">${escapeHtml(ch)}<small>${escapeHtml(transcriptPinyin(ch))}</small></button>`).join('')}</div>` : ''}
+      <div class="study-char-banner"><div><strong class="hanzi">${escapeHtml(activeChar)}</strong> <span>${escapeHtml(activePinyin)}${activeMeaning ? ` · ${escapeHtml(activeMeaning)}` : ''}</span></div><div class="study-char-actions"><button type="button" class="btn btn-light btn-small" data-action="workbook-hear" data-text="${escapeHtml(activeChar)}">🔊 Hear</button><button type="button" class="btn btn-light btn-small" data-action="word-detail" data-word="${escapeHtml(activeChar)}" data-pinyin="${escapeHtml(activePinyin)}" data-meaning="${escapeHtml(activeMeaning || 'Chinese character')}">🎬 Stroke order</button></div></div>
+      <div class="trace-wrap workbook-trace"><span class="trace-guide hanzi">${escapeHtml(activeChar)}</span><canvas id="workbook-trace-canvas" width="520" height="520" aria-label="Drawing area for ${escapeHtml(activeChar)}"></canvas></div>
+      <div class="card-actions"><button class="btn btn-light" data-action="workbook-clear-drawing">Clear drawing</button><button class="btn btn-primary" data-action="workbook-next" ${homework.drawn ? '' : 'disabled'}>Continue →</button></div><p class="hint">At least one stroke unlocks Continue. ${chars.length > 1 ? 'Tap each character pill above to practise writing all of them.' : 'Your handwriting is not automatically graded.'}</p>`;
+  }
+  if (card.type === 'strokes') return `<h2>How many strokes?</h2><div class="workbook-big-char hanzi">${escapeHtml(card.character)}</div><p>${escapeHtml(card.prompt || 'Count each pen stroke in this character.')}</p>${workbookChoiceOptions(card)}${workbookFeedback(card)}${homework.choice !== null ? workbookAnswerNote(card) : ''}`;
+  if (card.type === 'parts') return `<h2>Put the parts together</h2><div class="workbook-parts hanzi">${card.pieces.map(piece => `<span>${escapeHtml(piece)}</span>`).join('<b>+</b>')}<b>=</b><span>?</span></div><p>${escapeHtml(card.prompt || 'Which character do these parts make?')}</p>${workbookChoiceOptions(card)}${workbookFeedback(card)}${homework.choice !== null ? workbookAnswerNote(card) : ''}`;
+  if (card.type === 'spell') return `<h2>Choose the Chinese word</h2><p class="workbook-clue">${escapeHtml(card.clue || wordMeanings[card.answer] || characterMeanings[card.answer] || 'Listen and find the matching word.')}</p><button class="btn btn-light btn-small" data-action="workbook-hear" data-text="${escapeHtml(card.answer)}">🔊 Hear the word</button>${workbookChoiceOptions(card)}${workbookFeedback(card)}${homework.choice !== null ? workbookAnswerNote(card) : ''}`;
+  if (card.type === 'cloze') return `<h2>Fill the blank</h2><div class="workbook-sentence hanzi">${escapeHtml(card.prefix)}<span class="workbook-blank">?</span>${escapeHtml(card.suffix)}</div><p>${escapeHtml(card.english || 'Choose the missing Chinese word.')}</p>${workbookChoiceOptions(card)}${workbookFeedback(card)}${homework.choice !== null ? workbookAnswerNote(card) : ''}`;
   if (card.type === 'order') {
     const bank = card.bankOrder.filter(index => !homework.selected.includes(index));
     return `<h2>Put the words in order</h2><p class="workbook-clue">${escapeHtml(card.english)}</p>
@@ -827,6 +1020,7 @@ function renderWorkbookTask(card) {
   const accepted = ['accepted', 'skipped'].includes(practice.status);
   return `<h2>Read this aloud</h2>${renderSpeakingPhrase(card.phrase, 'workbook-read-phrase')}
     <p class="word-tap-hint">Tap a word to hear it, see its meaning, and watch how to write it.</p>
+    ${card.extraText ? `<div class="workbook-extra-reading"><span class="eyebrow">Printed workbook reading · p. ${card.page}</span><p class="hanzi">${escapeHtml(card.extraText)}</p><button type="button" class="btn btn-light btn-small" data-action="workbook-hear" data-text="${escapeHtml(card.extraText)}">🔊 Hear full passage</button></div>` : ''}
     ${practice.transcript ? renderTranscript(practice.transcript) : ''}
     ${practice.message ? `<div class="feedback ${accepted ? 'good' : 'try'}" role="status">${escapeHtml(practice.message)}</div>` : ''}
     <div class="card-actions"><button class="btn btn-light" data-action="workbook-hear" data-text="${escapeHtml(card.phrase.chinese)}">🔊 Hear it</button>
@@ -846,28 +1040,65 @@ function workbookFeedback(card) {
     ${selectedNote}
     ${isCorrect ? '<div class="card-actions"><button class="btn btn-mint" data-action="workbook-next">Continue →</button></div>' : ''}`;
 }
+function renderWorkbookGuide(selected, selectedPack) {
+  if (!selectedPack.days) return '';
+  const activeDayId = state.workbookGuideDay || 'monday';
+  const activeDay = selectedPack.days.find(d => d.id === activeDayId) || selectedPack.days[0];
+  const chars = selected.study?.characters || [];
+  return `<section class="workbook-guide panel" aria-label="Workbook ${selectedPack.booklet} page-by-page guide">
+    <div class="study-head">
+      <div><span class="eyebrow">Workbook ${selectedPack.booklet} · Pages ${selectedPack.firstPage}–${selectedPack.lastPage}</span><h2>📘 Lesson ${selected.number} Homework Helper · <span class="hanzi">${escapeHtml(selected.title)}</span></h2><p>Every exercise in printed Workbook ${selectedPack.booklet} (Monday–Friday, pp. ${selectedPack.firstPage}–${selectedPack.lastPage}), with stroke order animations and audio playback to help with paper homework.</p></div>
+      <button type="button" class="btn btn-primary btn-small" data-action="workbook-start-mode" data-mode="${escapeHtml(activeDay.id)}">✏️ Practise ${escapeHtml(activeDay.chineseDay)} (${activeDay.cards.length} cards) →</button>
+    </div>
+    ${chars.length ? `<div class="workbook-guide-chars"><span class="workbook-guide-label">Tap a Lesson ${selected.number} character for stroke order & pronunciation:</span><div class="study-char-picker">${chars.map(item => `<button type="button" class="study-char-pill hanzi" data-action="word-detail" data-word="${escapeHtml(item.char)}" data-pinyin="${escapeHtml(item.pinyin)}" data-meaning="${escapeHtml(item.meaning)}">${escapeHtml(item.char)}<small>${item.strokes}画 · ${escapeHtml(item.pinyin)}</small></button>`).join('')}</div></div>` : ''}
+    <div class="study-tabs" role="tablist">
+      ${selectedPack.days.map(day => `<button type="button" class="study-tab ${day.id === activeDay.id ? 'active' : ''}" data-action="workbook-guide-day" data-day="${escapeHtml(day.id)}">${escapeHtml(day.chineseDay)} · ${escapeHtml(day.day)} (pp. ${escapeHtml(day.pages)})</button>`).join('')}
+    </div>
+    <div class="workbook-guide-list">
+      ${activeDay.guide.map(item => `<div class="workbook-guide-item">
+        <div class="workbook-guide-item-head"><strong>${escapeHtml(item.title)}</strong>${item.speakText ? `<button type="button" class="btn btn-light btn-small" data-action="workbook-hear" data-text="${escapeHtml(item.speakText)}">🔊 Hear</button>` : ''}</div>
+        <p class="hanzi">${escapeHtml(item.detail)}</p>
+      </div>`).join('')}
+    </div>
+  </section>`;
+}
 function renderWorkbook() {
   const homework = state.workbook;
   const selected = book.lessons.find(item => item.number === state.workbookLesson);
   const selectedPack = buildWorkbookHomework(selected);
   if (!homework) {
     const saved = progress.workbookHomework[state.workbookLesson];
-    return `<div class="section-intro workbook-intro"><span class="eyebrow">Book 2 · Workbooks A and B</span><h1 class="page-title">Workbook homework ✏️</h1><p class="lead">Pick a lesson. Each seven-card set follows pages from that lesson’s printed workbook, with short interactive versions of its exercises.</p></div>
+    const doneDays = readWorkbookDays();
+    const activeMode = selectedPack.days ? (state.workbookMode || 'core') : 'core';
+    const previewCards = workbookCardsForMode(selectedPack, activeMode);
+    const activeDayObj = selectedPack.days?.find(d => d.id === activeMode);
+    const startLabel = activeMode === 'core'
+      ? (saved?.completed ? 'Play 7-card set again' : saved?.index ? `Continue card ${saved.index + 1}` : 'Start 7-card homework')
+      : activeMode === 'all'
+        ? `Start all 5 days (${previewCards.length} cards)`
+        : `Start ${activeDayObj?.chineseDay || ''} ${activeDayObj?.day || ''} (${previewCards.length} cards)`;
+    return `<div class="section-intro workbook-intro"><span class="eyebrow">Book 2 · Workbooks A and B</span><h1 class="page-title">Workbook homework ✏️</h1><p class="lead">Pick a lesson. Each set follows pages from that lesson’s printed workbook, with interactive versions of its exercises.</p></div>
       <section class="workbook-setup panel"><h2>Choose a lesson</h2><label class="homework-field">Lesson<select id="workbook-lesson">${book.lessons.map(item => `<option value="${item.number}" ${state.workbookLesson === item.number ? 'selected' : ''}>${item.number}. ${escapeHtml(item.title)} · ${escapeHtml(item.englishTitle)}</option>`).join('')}</select></label>
-      <div class="workbook-source"><strong>Workbook ${selectedPack.booklet}</strong><span>Printed pages ${selectedPack.firstPage}–${selectedPack.lastPage}</span><span>7 activities · 5 workbook days</span></div>
-      <div class="workbook-card-list">${selectedPack.cards.map(card => `<span>${escapeHtml(workbookLabels[card.type])} <small>p. ${card.page}</small></span>`).join('')}</div>
-      <p class="homework-note">These are selected, adapted exercises. Wrong answers stay on the same card until corrected. Drawing and speaking have clear practice checks; the microphone can mishear a child.</p>
-      <div class="card-actions"><button class="btn btn-primary" data-action="workbook-start">${saved?.completed ? 'Play again' : saved?.index ? `Continue card ${saved.index + 1}` : 'Start homework'} →</button></div></section>`;
+      <div class="workbook-source"><strong>Workbook ${selectedPack.booklet}</strong><span>Printed pages ${selectedPack.firstPage}–${selectedPack.lastPage}</span><span>${previewCards.length} activities · ${selectedPack.days ? 'Full Monday–Friday sets available' : '5 workbook days'}</span></div>
+      ${selectedPack.days ? `<div class="workbook-day-selector"><h3 class="workbook-subhead">Choose a homework set for Lesson ${selected.number}</h3><div class="workbook-day-grid">
+        <button type="button" class="workbook-day-btn ${activeMode === 'core' ? 'active' : ''}" data-action="workbook-select-mode" data-mode="core"><strong>Quick 7-Card Set ${saved?.completed ? '✓' : ''}</strong><span>Selected highlights · pp. ${selectedPack.firstPage}–${selectedPack.lastPage}</span><small>7 cards</small></button>
+        ${selectedPack.days.map(day => `<button type="button" class="workbook-day-btn ${activeMode === day.id ? 'active' : ''}" data-action="workbook-select-mode" data-mode="${escapeHtml(day.id)}"><strong class="hanzi">${escapeHtml(day.chineseDay)} · ${escapeHtml(day.day)} ${doneDays[`${selected.number}:${day.id}`] ? '✓' : ''}</strong><span>${escapeHtml(day.summary)}</span><small>pp. ${escapeHtml(day.pages)} · ${day.cards.length} cards</small></button>`).join('')}
+        <button type="button" class="workbook-day-btn ${activeMode === 'all' ? 'active' : ''}" data-action="workbook-select-mode" data-mode="all"><strong>All 5 Days · Full Week ${doneDays[`${selected.number}:all`] ? '✓' : ''}</strong><span>Every Monday–Friday exercise in order</span><small>pp. ${selectedPack.firstPage}–${selectedPack.lastPage} · ${selectedPack.days.reduce((sum, d) => sum + d.cards.length, 0)} cards</small></button>
+      </div></div>` : ''}
+      <div class="workbook-card-list">${previewCards.map(card => `<span>${escapeHtml(workbookLabels[card.type])} <small>${escapeHtml(card.day)} · p. ${card.page}</small></span>`).join('')}</div>
+      <p class="homework-note">Wrong answers stay on the same card until corrected. Drawing and speaking have clear practice checks; the microphone can mishear a child.</p>
+      <div class="card-actions"><button class="btn btn-primary" data-action="workbook-start">${escapeHtml(startLabel)} →</button></div></section>
+      ${renderWorkbookGuide(selected, selectedPack)}`;
   }
   const lessonData = book.lessons.find(item => item.number === homework.lesson);
   const total = homework.pack.cards.length;
-  if (homework.index >= total) return `<div class="section-intro workbook-intro"><button class="review-back" data-action="workbook-back">← Choose another lesson</button><span class="eyebrow">Workbook ${homework.pack.booklet} · Lesson ${homework.lesson}</span><h1 class="page-title">Homework complete! ★</h1></div>
-    <section class="workbook-card panel workbook-done"><div class="result-stars" aria-hidden="true">✓</div><h2>Great work on <span class="hanzi">${escapeHtml(lessonData.title)}</span>!</h2><p>You finished seven workbook activities. Play again any time to practise the words and reading card.</p><div class="card-actions"><button class="btn btn-light" data-action="workbook-replay">Play again</button><button class="btn btn-primary" data-action="workbook-back">Choose another lesson →</button></div></section>`;
+  if (homework.index >= total) return `<div class="section-intro workbook-intro"><button class="review-back" data-action="workbook-back">← Choose another lesson or day</button><span class="eyebrow">Workbook ${homework.pack.booklet} · Lesson ${homework.lesson}</span><h1 class="page-title">Homework complete! ★</h1></div>
+    <section class="workbook-card panel workbook-done"><div class="result-stars" aria-hidden="true">✓</div><h2>Great work on <span class="hanzi">${escapeHtml(lessonData.title)}</span>!</h2><p>You finished all ${total} workbook activities in this set. Play again any time or pick another day.</p><div class="card-actions"><button class="btn btn-light" data-action="workbook-replay">Play again</button><button class="btn btn-primary" data-action="workbook-back">Choose another set →</button></div></section>`;
   const card = workbookCard();
-  return `<div class="section-intro workbook-intro"><button class="review-back" data-action="workbook-back">← Choose another lesson</button><span class="eyebrow">Workbook ${card.booklet} · Lesson ${homework.lesson} · ${card.day}</span><h1 class="page-title hanzi">${escapeHtml(lessonData.title)}</h1><p class="lead">Adapted from printed workbook page ${card.page}.</p></div>
+  return `<div class="section-intro workbook-intro"><button class="review-back" data-action="workbook-back">← Choose another lesson or day</button><span class="eyebrow">Workbook ${card.booklet} · Lesson ${homework.lesson} · ${card.day}</span><h1 class="page-title hanzi">${escapeHtml(lessonData.title)}</h1><p class="lead">Adapted from printed workbook page ${card.page}.</p></div>
     <div class="homework-top"><span>${homework.index} of ${total} cards finished</span><span>${escapeHtml(workbookLabels[card.type])} · p. ${card.page}</span></div>
     <div class="homework-meter" role="progressbar" aria-valuenow="${homework.index}" aria-valuemin="0" aria-valuemax="${total}" aria-label="Workbook homework progress"><span style="width:${100 * homework.index / total}%"></span></div>
-    <section class="workbook-card panel" aria-live="polite"><span class="exercise-tag">Card ${homework.index + 1} of ${total} · ${escapeHtml(card.day)}</span>${renderWorkbookTask(card)}</section>`;
+    <section class="workbook-card panel" aria-live="polite"><span class="exercise-tag">Card ${homework.index + 1} of ${total} · ${escapeHtml(card.day)} · p. ${card.page}</span>${renderWorkbookTask(card)}</section>`;
 }
 
 function startWorkbookPractice() {
@@ -893,7 +1124,7 @@ function startWorkbookPractice() {
 
 function render() {
   clearWordWriters();
-  app.innerHTML = (state.view === 'lesson' ? renderLesson() : state.view === 'review' ? renderReview() : state.view === 'workbook' ? renderWorkbook() : state.view === 'settings' ? renderSettings() : renderHome()) + renderWordDialog();
+  app.innerHTML = (state.view === 'lesson' ? renderLesson() : state.view === 'review' ? renderReview() : state.view === 'workbook' ? renderWorkbook() : state.view === 'games' ? games.render() : state.view === 'settings' ? renderSettings() : renderHome()) + renderWordDialog();
   const activeNav = state.view === 'lesson' ? 'home' : state.view;
   document.querySelectorAll('[data-nav]').forEach(button => {
     button.classList.toggle('active', button.dataset.nav === activeNav);
@@ -901,6 +1132,7 @@ function render() {
   });
   if (state.view === 'lesson' && state.step === 'trace') setupTrace();
   if (state.view === 'workbook' && workbookCard()?.type === 'write') setupWorkbookTrace();
+  if (state.view === 'games') games.setup();
   if (state.wordDetail) setupWordDialog();
 }
 
@@ -1009,7 +1241,8 @@ document.addEventListener('click', event => {
   if (!target) return;
   const action = target.dataset.action;
   if (target.tagName === 'A') event.preventDefault();
-  if (['home', 'review', 'workbook', 'settings'].includes(action)) return nav(action);
+  if (['home', 'review', 'workbook', 'games', 'settings'].includes(action)) return nav(action);
+  if (games.handleClick(action, target)) return;
   if (action === 'settings-back') return nav(state.settingsReturnView);
   if (action === 'voice-preview') return speak('你好！我喜欢学中文。');
   if (action === 'word-detail') {
@@ -1026,11 +1259,29 @@ document.addEventListener('click', event => {
     wordWriters.forEach(writer => writer.animateCharacter({ onComplete: () => writer.loopCharacterAnimation() }));
     return;
   }
+  if (action === 'study-tab') { state.studyTab = target.dataset.tab; return render(); }
+  if (action === 'study-speak') return speak(target.dataset.text);
+  if (action === 'study-speak-text') return speak(lesson().text);
+  if (action === 'select-trace-char') {
+    state.traceCharacter = target.dataset.char;
+    render();
+    speak(state.traceCharacter);
+    return;
+  }
   if (action === 'lesson-workbook') return startWorkbook(Number(target.dataset.lesson));
+  if (action === 'workbook-select-mode') { state.workbookMode = target.dataset.mode; return render(); }
+  if (action === 'workbook-start-mode') return startWorkbook(state.workbookLesson, true, target.dataset.mode);
+  if (action === 'workbook-guide-day') { state.workbookGuideDay = target.dataset.day; return render(); }
+  if (action === 'workbook-select-write-char' && workbookCard()?.type === 'write') {
+    state.workbookWriteChar = target.dataset.char;
+    render();
+    speak(state.workbookWriteChar);
+    return;
+  }
   if (action === 'workbook-start') return startWorkbook(state.workbookLesson);
   if (action === 'workbook-back') { stopListening(); state.workbook = null; return render(); }
-  if (action === 'workbook-replay' && state.workbook) return startWorkbook(state.workbook.lesson, true);
-  if (action === 'workbook-hear' && state.view === 'workbook') return speak(target.dataset.text);
+  if (action === 'workbook-replay' && state.workbook) return startWorkbook(state.workbook.lesson, true, state.workbook.mode);
+  if (action === 'workbook-hear') return speak(target.dataset.text);
   if (action === 'workbook-clear-drawing' && workbookCard()?.type === 'write') {
     document.getElementById('workbook-trace-canvas')?.getContext('2d')?.clearRect(0, 0, 520, 520);
     state.workbook.drawn = false;
@@ -1344,8 +1595,10 @@ document.addEventListener('cancel', event => {
 }, true);
 
 document.addEventListener('change', event => {
+  if (games.handleChange(event)) return;
   if (event.target.id === 'workbook-lesson') {
     state.workbookLesson = Number(event.target.value);
+    state.workbookMode = 'core';
     render();
   }
   if (event.target.id === 'homework-lesson') {

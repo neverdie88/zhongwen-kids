@@ -42,3 +42,81 @@ test('each lesson has a seven-card homework set from the matching A or B workboo
     assert.equal(read.page, homework.lastPage);
   }
 });
+
+test('Lesson 10 includes full Monday-to-Friday Workbook B daily homework sets (pages 62–76)', () => {
+  const lesson10 = book.lessons.find(item => item.number === 10);
+  const homework = buildWorkbookHomework(lesson10);
+  assert.ok(Array.isArray(homework.days));
+  assert.equal(homework.days.length, 5);
+  assert.deepEqual(homework.days.map(day => day.day), ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']);
+  assert.deepEqual(homework.days.map(day => day.chineseDay), ['星期一', '星期二', '星期三', '星期四', '星期五']);
+  for (const day of homework.days) {
+    assert.ok(day.cards.length >= 8, `${day.day} has at least 8 cards`);
+    assert.ok(day.guide.length >= 6, `${day.day} has page-by-page guide entries`);
+    for (const card of day.cards) {
+      assert.equal(card.booklet, 'B');
+      assert.equal(card.day, day.day);
+      assert.ok(card.page >= 62 && card.page <= 76, `${day.day} card p.${card.page}`);
+      if (card.type === 'write') {
+        for (const ch of card.characters || [card.character]) {
+          assert.ok(readFileSync(new URL(`../public/strokes/${ch}.json`, import.meta.url), 'utf8'));
+        }
+      }
+      if (card.type === 'strokes') {
+        const strokeData = JSON.parse(readFileSync(new URL(`../public/strokes/${card.character}.json`, import.meta.url), 'utf8'));
+        assert.equal(card.count, strokeData.strokes.length);
+        assert.ok(card.options.includes(card.count));
+      }
+      if (['parts', 'spell', 'cloze'].includes(card.type)) {
+        assert.equal(card.options.length, 3);
+        assert.ok(card.options.includes(card.answer));
+      }
+      if (card.type === 'order') {
+        assert.deepEqual([...card.bankOrder].sort((a, b) => a - b), card.answer.map((_, i) => i));
+      }
+      if (card.type === 'read') {
+        assert.ok(lesson10.phrases.includes(card.phrase));
+      }
+    }
+  }
+});
+
+test('Lesson 11 includes full Monday-to-Friday Workbook A daily homework sets (pages 70–85)', () => {
+  const lesson11 = book.lessons.find(item => item.number === 11);
+  const homework = buildWorkbookHomework(lesson11);
+  assert.equal(homework.booklet, 'A');
+  assert.equal(homework.days.length, 5);
+  assert.deepEqual(homework.days.map(day => day.pages), ['70–72', '73–75', '76–79', '80–82', '83–85']);
+  const allChars = new Set();
+  for (const day of homework.days) {
+    assert.ok(day.cards.length >= 10, `${day.day} has at least 10 cards`);
+    assert.ok(day.guide.length >= 6, `${day.day} has page-by-page guide entries`);
+    assert.equal(new Set(day.cards.map(card => card.id)).size, day.cards.length);
+    for (const card of day.cards) {
+      assert.equal(card.booklet, 'A');
+      assert.equal(card.day, day.day);
+      assert.ok(card.page >= 70 && card.page <= 85, `${day.day} card p.${card.page}`);
+      if (card.type === 'write') {
+        for (const ch of card.characters) {
+          allChars.add(ch);
+          assert.ok(readFileSync(new URL(`../public/strokes/${ch}.json`, import.meta.url), 'utf8'));
+        }
+      }
+      if (card.type === 'strokes') {
+        const strokeData = JSON.parse(readFileSync(new URL(`../public/strokes/${card.character}.json`, import.meta.url), 'utf8'));
+        assert.equal(card.count, strokeData.strokes.length, `${card.character} stroke count`);
+        assert.ok(card.options.includes(card.count));
+      }
+      if (['parts', 'spell', 'cloze'].includes(card.type)) {
+        assert.equal(new Set(card.options).size, card.options.length);
+        assert.ok(card.options.includes(card.answer), `${card.id} answer in options`);
+      }
+      if (card.type === 'order') {
+        assert.equal(new Set(card.answer).size, card.answer.length, `${card.id} has no duplicate word chips`);
+        assert.notDeepEqual(card.bankOrder, card.answer.map((_, i) => i));
+      }
+      if (card.type === 'read') assert.ok(lesson11.phrases.includes(card.phrase));
+    }
+  }
+  assert.deepEqual([...allChars].sort(), [...lesson11.study.characters.map(item => item.char)].sort(), 'every new character is written at least once');
+});

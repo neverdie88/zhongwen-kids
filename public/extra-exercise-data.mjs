@@ -11,8 +11,8 @@ const pictureScenes = {
   7: { answer: 1, scenes: [[0, '✋🧠', 'Hands and a brain'], [1, '👐🛠️', 'Hands doing work'], [2, '🧠💭', 'A brain thinking']] },
   8: { answer: 2, scenes: [[0, '🌙➡️', 'The moon moving'], [2, '🌙⬆️🏔️', 'The moon high and far away'], [3, '🙂💡', 'A child beginning to understand']] },
   9: { answer: 2, scenes: [[0, '❄️🧥', 'A cold winter day'], [1, '🌙🌑', 'The dark night'], [2, '🏞️➡️', 'River water flowing']] },
-  10: { answer: 1, scenes: [[0, '☁️🌧️', 'Rain falling from clouds'], [1, '🌱⬆️', 'A seed sprouting'], [2, '🌼🌸', 'Flowers blooming']] },
-  11: { answer: 2, scenes: [[1, '🟡🏞️', 'A yellow river'], [2, '🌄➡️🏞️', 'A river flowing from west to east'], [3, '❤️🏞️', 'People loving a river']] },
+  10: { answer: 1, scenes: [[0, '🌧️💧☁️', 'Spring raindrops falling from clouds'], [1, '🌱⬆️🌧️', 'A seed sprouting in the spring rain'], [3, '🌳🌸🌧️', 'A fruit tree blooming in the spring rain']] },
+  11: { answer: 3, scenes: [[1, '🟡🏞️', 'The Yellow River in ancient China'], [3, '⛰️➡️🌊', 'Rivers flowing from the western mountains east to the sea'], [4, '❤️🏞️', 'Children who love the rivers']] },
   12: { answer: 2, scenes: [[0, '🏫🎉', 'School holidays beginning'], [2, '🦒🐘', 'Visiting the zoo'], [3, '☀️😊', 'Enjoying a happy holiday']] },
 };
 
@@ -27,7 +27,7 @@ const missingWords = {
   8: { phrase: 2, answer: '月亮', options: ['月亮', '河水', '双手'] },
   9: { phrase: 2, answer: '河水', options: ['河水', '月亮', '鱼儿'] },
   10: { phrase: 1, answer: '发芽', options: ['发芽', '开花', '种瓜'] },
-  11: { phrase: 3, answer: '长江', options: ['长江', '黄河', '月亮'] },
+  11: { phrase: 2, answer: '最长', options: ['最长', '最小', '最多'] },
   12: { phrase: 2, answer: '动物园', options: ['动物园', '中文学校', '家里'] },
 };
 
@@ -41,8 +41,8 @@ const dialogues = {
   7: { prompt: '双手会做什么？', english: 'What can hands do?', answer: 1, options: [0, 1, 2] },
   8: { prompt: '月亮在哪里？', english: 'Where is the moon?', answer: 2, options: [0, 1, 2] },
   9: { prompt: '冬天。', english: 'Winter! Ask where it is.', answer: 0, options: [0, 1, 2] },
-  10: { prompt: '你想发芽。你会说什么？', english: 'You want to sprout. What do you say?', answer: 1, options: [1, 2, 3] },
-  11: { prompt: '我们爱什么？', english: 'What do we love?', answer: 3, options: [1, 2, 3] },
+  10: { prompt: '下雨了，种子说什么？', english: 'It is raining. What does the seed say?', answer: 1, options: [1, 2, 3] },
+  11: { prompt: '中国最长的江叫什么？', english: 'What is China’s longest river called?', answer: 0, options: [0, 1, 4] },
   12: { prompt: '你们想去哪儿？', english: 'Where do you want to go?', answer: 2, options: [0, 1, 2] },
 };
 
@@ -57,7 +57,7 @@ const tones = {
   7: { hanzi: '手', audio: '双手', options: ['shōu', 'shóu', 'shǒu', 'shòu'], answer: 2, meaning: 'hand' },
   8: { hanzi: '月', audio: '月亮', options: ['yuē', 'yué', 'yuě', 'yuè'], answer: 3, meaning: 'moon' },
   9: { hanzi: '为', audio: '为什么', options: ['wēi', 'wéi', 'wěi', 'wèi'], answer: 3, meaning: 'why (in 为什么)' },
-  10: { hanzi: '雨', audio: '下雨', options: ['yū', 'yú', 'yǔ', 'yù'], answer: 2, meaning: 'rain' },
+  10: { hanzi: '种', audio: '种子', options: ['zhōng', 'zhóng', 'zhǒng', 'zhòng'], answer: 2, meaning: 'seed (zhǒng); to plant (zhòng)' },
   11: { hanzi: '江', audio: '长江', options: ['jiāng', 'jiáng', 'jiǎng', 'jiàng'], answer: 0, meaning: 'river' },
   12: { hanzi: '假', audio: '放假', options: ['jiā', 'jiá', 'jiǎ', 'jià'], answer: 3, meaning: 'holiday (in 放假)' },
 };

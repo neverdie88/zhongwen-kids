@@ -2,12 +2,27 @@ import http from 'node:http';
 import { createReadStream, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { hostname, networkInterfaces } from 'node:os';
 import { createLocalAsr } from './local-asr.mjs';
 
 const root = dirname(fileURLToPath(import.meta.url));
 const port = Number(process.env.PORT || 4178);
-const host = '127.0.0.1';
-const origin = `http://${host}:${port}`;
+// Loopback by default. `HOST=0.0.0.0` (npm run start:lan) shares the app with devices on the same Wi-Fi.
+const host = process.env.HOST || '127.0.0.1';
+const lanMode = host === '0.0.0.0';
+const origin = `http://${lanMode ? '127.0.0.1' : host}:${port}`;
+function lanAddresses() {
+  return Object.values(networkInterfaces()).flat()
+    .filter(item => item && item.family === 'IPv4' && !item.internal)
+    .map(item => item.address);
+}
+// Host names this server answers to (guards against DNS-rebinding requests from other sites).
+function allowedHosts() {
+  if (!lanMode) return [`${host}:${port}`];
+  const name = hostname();
+  return ['127.0.0.1', 'localhost', ...lanAddresses(), name, name.endsWith('.local') ? name : `${name}.local`]
+    .map(item => `${item}:${port}`);
+}
 const localAsr = createLocalAsr();
 const MAX_AUDIO_BYTES = 4 * 1024 * 1024;
 
@@ -21,6 +36,7 @@ const files = new Map([
   ['/lesson-progress.css', ['public/lesson-progress.css', 'text/css; charset=utf-8']],
   ['/new-exercises.css', ['public/new-exercises.css', 'text/css; charset=utf-8']],
   ['/workbook-homework.css', ['public/workbook-homework.css', 'text/css; charset=utf-8']],
+  ['/practice-games.css', ['public/practice-games.css', 'text/css; charset=utf-8']],
   ['/fonts/lxgw-zhenkai-gb-regular.ttf', ['public/fonts/lxgw-zhenkai-gb-regular.ttf', 'font/ttf']],
   ['/app.js', ['public/app.js', 'text/javascript; charset=utf-8']],
   ['/progress-store.mjs', ['public/progress-store.mjs', 'text/javascript; charset=utf-8']],
@@ -28,6 +44,8 @@ const files = new Map([
   ['/exercise-data.mjs', ['public/exercise-data.mjs', 'text/javascript; charset=utf-8']],
   ['/extra-exercise-data.mjs', ['public/extra-exercise-data.mjs', 'text/javascript; charset=utf-8']],
   ['/workbook-homework.mjs', ['public/workbook-homework.mjs', 'text/javascript; charset=utf-8']],
+  ['/practice-games.mjs', ['public/practice-games.mjs', 'text/javascript; charset=utf-8']],
+  ['/practice-games-view.mjs', ['public/practice-games-view.mjs', 'text/javascript; charset=utf-8']],
   ['/voice-style.mjs', ['public/voice-style.mjs', 'text/javascript; charset=utf-8']],
   ['/vendor/hanzi-writer.min.js', ['public/vendor/hanzi-writer.min.js', 'text/javascript; charset=utf-8']],
   ['/browser-asr.mjs', ['public/browser-asr.mjs', 'text/javascript; charset=utf-8']],
@@ -77,14 +95,15 @@ function serveFile(res, relative, type, method) {
 
 const server = http.createServer(async (req, res) => {
   // A loopback server still needs a Host and Origin check for microphone uploads.
-  if (req.headers.host !== `${host}:${port}`) return json(res, 403, { error: 'Invalid host.' });
+  if (!allowedHosts().includes(req.headers.host)) return json(res, 403, { error: 'Invalid host.' });
   const url = new URL(req.url || '/', origin);
+  const requestOrigin = `http://${req.headers.host}`;
   if (url.pathname === '/api/health' && req.method === 'GET') return json(res, 200, { ok: true });
   if (url.pathname === '/api/speech/health' && req.method === 'GET') {
     return json(res, 200, await localAsr.health());
   }
   if (url.pathname === '/api/speech/transcribe' && req.method === 'POST') {
-    if (req.headers.origin !== origin) return json(res, 403, { error: 'Invalid origin.' });
+    if (req.headers.origin !== requestOrigin) return json(res, 403, { error: 'Invalid origin.' });
     if (!/^audio\/(webm|mp4|ogg|wav|wave|x-wav)(;|$)/i.test(req.headers['content-type'] || '')) {
       return json(res, 415, { error: 'Unsupported audio format.' });
     }
@@ -140,5 +159,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(port, host, () => {
-  console.log(`Little Lantern is ready at http://${host}:${port}`);
+  if (!lanMode) return console.log(`Little Lantern is ready at http://${host}:${port}`);
+  console.log(`Little Lantern is ready at http://127.0.0.1:${port} (this computer)`);
+  for (const address of lanAddresses()) console.log(`Same Wi-Fi devices: http://${address}:${port}`);
 });
