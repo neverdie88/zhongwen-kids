@@ -26,7 +26,7 @@ jobs:
         with:
           node-version: '20'
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts  # native ASR add-ons are not needed for the static site
       - run: npm run build:speech
       - run: npm run check
       - name: Restore browser speech model files
