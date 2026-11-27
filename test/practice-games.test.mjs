@@ -5,7 +5,7 @@ import {
   GAME_LIST, lessonVocabulary, cumulativePool, normalizeReviewStore, gradeReview, reviewQueue, buildReviewSession,
   normalizeGarden, recordGameFinished, gardenStreak, gardenWeek, addDays, buildMatchGame, buildFlashRound, buildRadicalSort,
   RADICAL_GROUPS, buildLookalikeRound, buildWriteRound, buildDictationRound, buildEchoLines, buildToneRound, toneOf,
-  buildReadingRound, buildSequenceRounds, splitSentences, sentenceKit, checkSentence, availableGames, seededRandom, reviewPool,
+  buildReadingRound, buildSequenceRounds, splitSentences, sentenceKit, checkSentence, availableGames, seededRandom, reviewPool, parseDialogueText,
 } from '../public/practice-games.mjs';
 
 const book = JSON.parse(readFileSync(new URL('../data/book2.json', import.meta.url), 'utf8'));
@@ -177,4 +177,29 @@ test('Lesson 11 games use 《江河》 content: radicals, look-alikes, dictation
   assert.equal(checkSentence(kit, '我', '从家里', '走到学校').english, 'I walk from home to school.');
   assert.equal(checkSentence(kit, '长江', '从左', '写到右').ok, false);
   assert.ok(kit.valid.length >= 5);
+});
+
+test('reading passages provide aligned pinyin and English per line, plus speaker diarization for dialogues', () => {
+  for (const lesson of book.lessons) {
+    const passages = buildReadingRound(lesson, seededRandom(lesson.number));
+    for (const passage of passages) {
+      assert.ok(Array.isArray(passage.lines) && passage.lines.length >= 2, `lesson ${lesson.number} ${passage.title} has lines`);
+      for (const line of passage.lines) {
+        assert.ok(line.chinese, `lesson ${lesson.number} missing chinese`);
+        assert.ok(line.pinyin, `lesson ${lesson.number} missing pinyin for ${line.chinese}`);
+        assert.ok(line.english, `lesson ${lesson.number} missing english for ${line.chinese}`);
+      }
+    }
+  }
+  const lesson2 = buildReadingRound(book.lessons[1])[0];
+  assert.equal(lesson2.isDialogue, true);
+  assert.deepEqual(lesson2.lines.map(l => l.speaker), ['方方', '冬冬', '方方', '冬冬', '方方', '冬冬']);
+  const lesson12 = buildReadingRound(book.lessons[11])[0];
+  assert.equal(lesson12.isDialogue, true);
+  assert.deepEqual(lesson12.lines.map(l => l.speaker), ['老师', '明明', '方方', '亮亮', '云云', '老师']);
+  const lesson11Dialogue = buildReadingRound(book.lessons[10])[1];
+  assert.equal(lesson11Dialogue.isDialogue, true);
+  assert.equal(lesson11Dialogue.lines[0].speaker, '明明');
+  assert.equal(lesson11Dialogue.lines[1].speaker, '方方');
+  assert.equal(parseDialogueText(book.lessons[2].text), null, 'narrative quotes are not speaker-diarized');
 });

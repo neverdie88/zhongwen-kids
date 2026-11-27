@@ -28,6 +28,13 @@ const MAX_AUDIO_BYTES = 4 * 1024 * 1024;
 
 const files = new Map([
   ['/', ['public/index.html', 'text/html; charset=utf-8']],
+  ['/manifest.webmanifest', ['public/manifest.webmanifest', 'application/manifest+json; charset=utf-8']],
+  ['/sw.js', ['public/sw.js', 'text/javascript; charset=utf-8']],
+  ['/favicon.ico', ['public/icons/icon-192.png', 'image/png']],
+  ['/icons/icon.svg', ['public/icons/icon.svg', 'image/svg+xml']],
+  ['/icons/icon-192.png', ['public/icons/icon-192.png', 'image/png']],
+  ['/icons/icon-512.png', ['public/icons/icon-512.png', 'image/png']],
+  ['/icons/apple-touch-icon.png', ['public/icons/apple-touch-icon.png', 'image/png']],
   ['/styles.css', ['public/styles.css', 'text/css; charset=utf-8']],
   ['/chinese-font.css', ['public/chinese-font.css', 'text/css; charset=utf-8']],
   ['/speech-homework.css', ['public/speech-homework.css', 'text/css; charset=utf-8']],

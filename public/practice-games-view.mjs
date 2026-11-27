@@ -5,8 +5,9 @@ import {
   buildReviewSession, normalizeGarden, recordGameFinished, gardenStreak, gardenWeek, buildMatchGame, buildFlashRound,
   buildRadicalSort, buildLookalikeRound, buildWriteRound, buildDictationRound, buildEchoLines, buildToneRound,
   buildReadingRound, buildSequenceRounds, sentenceKit, checkSentence, BOX_INTERVALS,
-} from './practice-games.mjs?v=20261030-lesson11';
+} from './practice-games.mjs?v=20261127-updates';
 import { transcriptPinyin } from './transcript-pinyin.mjs';
+import { tokenizePhrase, wordMeanings, characterMeanings } from './word-study.mjs?v=20261127-updates';
 
 const SRS_KEY = 'little-lantern-srs-v1';
 const GARDEN_KEY = 'little-lantern-garden-v1';
@@ -101,7 +102,7 @@ export function createPracticeGames({ getBook, getDefaultLesson, speak, chime, t
     } else if (id === 'reading') {
       const passages = buildReadingRound(lesson);
       const questions = passages.flatMap((passage, passageIndex) => passage.questions.map(question => ({ ...question, passageIndex })));
-      session = { ...base, passages, questions, total: questions.length, showPinyin: false };
+      session = { ...base, passages, questions, total: questions.length, showPinyin: false, showEnglish: false };
     } else if (id === 'sequence') {
       const rounds = buildSequenceRounds(lesson);
       session = { ...base, rounds, total: rounds.length, picked: [], checked: false, wrongSlots: new Set(), triedOnce: false };
@@ -357,16 +358,38 @@ export function createPracticeGames({ getBook, getDefaultLesson, speak, chime, t
       ${tryFeedback(session)}${answered ? `<div class="feedback good" role="status">✓ ${esc(item.char)} is <strong>${esc(item.pinyin)}</strong> · ${TONE_INFO[item.tone].name} (${TONE_INFO[item.tone].english}).</div>${nextButton()}` : ''}`);
   }
 
+  function renderClickableWords(chinese, pinyin = '') {
+    const tokens = tokenizePhrase(chinese, pinyin || transcriptPinyin(chinese));
+    return tokens.map(token => token.isChinese
+      ? `<button type="button" class="reading-word hanzi" data-action="word-detail" data-word="${esc(token.text)}" data-pinyin="${esc(token.pinyin || transcriptPinyin(token.text))}" data-meaning="${esc(token.meaning || wordMeanings[token.text] || characterMeanings[token.text] || 'Chinese word')}" title="Tap for pinyin, meaning & stroke order">${esc(token.text)}</button>`
+      : `<span class="reading-punct hanzi">${esc(token.text)}</span>`).join('');
+  }
+
   function renderReading() {
     const session = ui.session;
     const question = session.questions[session.index];
     const passage = session.passages[question.passageIndex];
     const answered = session.choice !== null;
+    const lines = passage.lines?.length ? passage.lines : [{ chinese: passage.text, pinyin: transcriptPinyin(passage.text), english: '' }];
+    const speakers = [...new Set(lines.map(line => line.speaker).filter(Boolean))];
+    const hasEnglish = lines.some(line => line.english);
     return frame(`<div class="games-passage"><div class="games-passage-head"><strong><span class="hanzi">《${esc(passage.title)}》</span> · ${esc(passage.english)}</strong>
-        <div class="card-actions">${hearButton(passage.text, '🔊 Read it to me')}<button type="button" class="btn btn-light btn-small" data-action="game-toggle-pinyin">${session.showPinyin ? 'Hide' : 'Show'} pinyin</button></div></div>
-        ${session.showPinyin ? `<p class="games-passage-pinyin">${esc(transcriptPinyin(passage.text))}</p>` : ''}<p class="games-passage-text hanzi">${esc(passage.text)}</p></div>
+        <div class="card-actions">${hearButton(passage.text, '🔊 Read it to me')}<button type="button" class="btn btn-light btn-small ${session.showPinyin ? 'active' : ''}" data-action="game-toggle-pinyin" aria-pressed="${session.showPinyin}">${session.showPinyin ? 'Hide' : 'Show'} pinyin</button>${hasEnglish ? `<button type="button" class="btn btn-light btn-small ${session.showEnglish ? 'active' : ''}" data-action="game-toggle-english" aria-pressed="${session.showEnglish}">${session.showEnglish ? 'Hide' : 'Show'} English</button>` : ''}</div></div>
+        <p class="games-passage-hint">Tap any Chinese word for pinyin, meaning, and stroke order.</p>
+        <div class="games-passage-lines ${passage.isDialogue ? 'is-dialogue' : ''}">${lines.map(line => {
+          const speakerIdx = line.speaker ? speakers.indexOf(line.speaker) % 4 : -1;
+          return `<div class="games-passage-line ${line.speaker ? `is-dialogue speaker-${speakerIdx}` : ''}">
+            ${line.speaker ? `<span class="games-speaker-badge hanzi">${esc(line.speaker)}</span>` : ''}
+            <div class="games-line-body">
+              <div class="games-line-zh hanzi">${renderClickableWords(line.chinese, line.pinyin)}</div>
+              ${session.showPinyin ? `<div class="games-line-py">${esc(line.pinyin || transcriptPinyin(line.chinese))}</div>` : ''}
+              ${session.showEnglish && line.english ? `<div class="games-line-en">${esc(line.english)}</div>` : ''}
+            </div>
+            <button type="button" class="games-line-hear" data-action="game-hear" data-text="${esc(line.chinese)}" aria-label="Hear this line" title="Hear this line">🔊</button>
+          </div>`;
+        }).join('')}</div></div>
       <span class="exercise-tag">Question ${session.index + 1} of ${session.total}</span>
-      <div class="games-question"><div class="hanzi games-question-zh">${esc(question.q)}</div>${hearButton(question.q)}<p>${esc(question.en)}</p></div>
+      <div class="games-question"><div class="hanzi games-question-zh">${renderClickableWords(question.q)}</div>${hearButton(question.q)}<p>${esc(question.en)}</p></div>
       ${optionButtons(question.options, session, { hanzi: !question.english })}${tryFeedback(session)}
       ${answered ? `<div class="feedback good" role="status">✓ ${esc(question.answer)}</div>${nextButton()}` : ''}`);
   }
@@ -674,6 +697,7 @@ export function createPracticeGames({ getBook, getDefaultLesson, speak, chime, t
       requestRender(); return true;
     }
     if (action === 'game-toggle-pinyin' && session.game === 'reading') { session.showPinyin = !session.showPinyin; requestRender(); return true; }
+    if (action === 'game-toggle-english' && session.game === 'reading') { session.showEnglish = !session.showEnglish; requestRender(); return true; }
     if (session.game === 'sequence') {
       const round = session.rounds[session.index];
       if (action === 'game-seq-add' && !session.checked) {

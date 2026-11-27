@@ -99,4 +99,22 @@
 .workbook-guide-item{padding:14px 18px;border-radius:14px;border:1px solid var(--line);background:#fff}
 .workbook-guide-item-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
 .workbook-guide-item p{margin:0;font-size:18px;line-height:1.65;color:var(--ink)}
+.workbook-type-filter{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 12px}
+.workbook-type-pill{border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;background:#fff;color:var(--ink);font-size:13.5px;font-weight:750;transition:border-color .15s,background .15s}
+.workbook-type-pill:hover{border-color:var(--coral);background:#fff8f4}
+.workbook-type-pill.active{border-color:var(--coral);background:var(--coral);color:#fff}
+.workbook-card-pick{display:flex;flex-direction:column;gap:5px;padding:13px 15px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);text-align:left;transition:transform .14s,border-color .15s,background .15s}
+.workbook-card-pick:hover{transform:translateY(-2px);border-color:var(--coral);background:#fffaf6}
+.workbook-card-pick-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;width:100%}
+.workbook-card-pick-top strong{font-size:14.5px;font-weight:800}
+.workbook-card-pick-top small{white-space:nowrap;color:var(--muted);font-weight:700;font-size:12px}
+.workbook-card-pick-preview{color:var(--coral-dark);font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.workbook-jump-strip{max-width:900px;margin:12px auto 14px;display:flex;flex-wrap:wrap;gap:6px}
+.workbook-jump-pill{border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;background:#fff;color:var(--ink);font-size:12.5px;font-weight:750;transition:border-color .15s,background .15s}
+.workbook-jump-pill:hover{border-color:var(--coral);background:#fff8f4}
+.workbook-jump-pill.done{border-color:#74d2b4;background:#edf9f4;color:#1e6f5b}
+.workbook-jump-pill.active{border-color:var(--coral);background:var(--coral);color:#fff}
+.reading-word{display:inline;border:0;padding:1px 3px;margin:0;border-radius:7px;background:transparent;color:inherit;font:inherit;line-height:inherit;cursor:pointer;border-bottom:1.5px dashed rgba(206,85,75,.32);transition:background .14s,color .14s,border-color .14s}
+.reading-word:hover,.reading-word:focus-visible{background:#fff0e6;color:var(--coral-dark);border-bottom-color:var(--coral)}
+.reading-punct{display:inline}
 @media(max-width:470px){.workbook-options{grid-template-columns:repeat(2,minmax(0,1fr))}.workbook-card-list{grid-template-columns:1fr}.workbook-card .trace-wrap{margin-left:auto}.workbook-parts{gap:6px}.workbook-parts span{min-width:1.3em}.study-dialogue-line{grid-template-columns:1fr}}

@@ -1,8 +1,8 @@
 // Practice games: pure data builders, spaced review scheduling and garden rewards.
 // Everything here is DOM-free so it can be unit tested with `node --test`.
-import { tokenizePhrase, wordMeanings, characterMeanings } from './word-study.mjs?v=20261030-lesson11';
+import { tokenizePhrase, wordMeanings, characterMeanings } from './word-study.mjs?v=20261127-updates';
 import { transcriptPinyin } from './transcript-pinyin.mjs';
-import { buildWorkbookHomework } from './workbook-homework.mjs?v=20261030-lesson11';
+import { buildWorkbookHomework } from './workbook-homework.mjs?v=20261127-updates';
 
 const HAN = /\p{Script=Han}/u;
 const hanChars = text => Array.from(String(text || '')).filter(char => HAN.test(char));
@@ -512,19 +512,130 @@ const READING = {
   ],
 };
 
+// English translations for textbook sentences in Lessons 1–9 and 12 so Show English works on every lesson.
+const LESSON_LINE_ENGLISH = {
+  '我在中文学校学习。': 'I study at Chinese school.',
+  '老师教我们说汉语，写汉字，读儿歌，画画儿。': 'The teacher teaches us to speak Chinese, write characters, read rhymes, and draw pictures.',
+  '我喜欢学中文。': 'I like learning Chinese.',
+  '这是你的书吗？': 'Is this your book?',
+  '这不是我的书。这是云云的书。': 'This is not my book. This is Yunyun’s book.',
+  '那是她的笔和本子吗？': 'Are those her pen and notebook?',
+  '是她的。': 'Yes, they are hers.',
+  '你在家里讲中文吗？': 'Do you speak Chinese at home?',
+  '我在家里讲中文。爸爸、妈妈喜欢和我讲中文。': 'I speak Chinese at home. Mum and Dad like speaking Chinese with me.',
+  '今天星期五，放学了，爸爸在车上告诉我：“下午有一个小朋友来我们家。”': 'Today is Friday. After school, Dad told me in the car: “A little friend is coming to our home this afternoon.”',
+  '我问：“他是谁？”': 'I asked: “Who is it?”',
+  '爸爸说：“是云云。”': 'Dad said: “It is Yunyun.”',
+  '云云是我的好朋友，我听了，真开心。': 'Yunyun is my good friend. I was really happy to hear that.',
+  '小朋友，讲礼貌，礼貌用语记心里。': 'Little children, be polite, and keep polite words in your heart.',
+  '“你好！”': '“Hello!”',
+  '“请坐。”': '“Please sit down.”',
+  '“谢谢！”': '“Thank you!”',
+  '“对不起。”': '“I’m sorry.”',
+  '“没关系。”': '“No problem.”',
+  '“再见！”': '“Goodbye!”',
+  '做个有礼貌的好孩子。': 'Be a polite, good child.',
+  '今年我六岁了，昨天是我的生日，我们一家去买东西。': 'I am six years old this year. Yesterday was my birthday, and our whole family went shopping.',
+  '妈妈给我买了蛋糕、面包、牛奶和水果。': 'Mum bought me cake, bread, milk, and fruit.',
+  '爸爸给我买了笔、本子和我喜欢的玩具。': 'Dad bought me pens, notebooks, and toys I like.',
+  '哥哥和姐姐给我买了一张生日卡。': 'My older brother and sister bought me a birthday card.',
+  '我们一起唱生日歌，这一天，我真高兴。': 'We sang the birthday song together. I was really happy that day.',
+  '我是一个小学生，可是你别说我小。': 'I am a primary school student, so don’t call me little.',
+  '我会收拾小房间，还会洗衣和洗澡。': 'I can tidy my little room, and I can also wash clothes and take a bath.',
+  '小猫饿了我会喂，我会做的事真不少。': 'When the little cat is hungry I can feed it; there are quite a lot of things I can do.',
+  '人有两件宝，双手和大脑。': 'People have two treasures: two hands and a brain.',
+  '双手会做工，大脑会思考。': 'Hands can do work, and the brain can think.',
+  '用手不用脑，工作做不好。': 'Using hands without the brain, work is not done well.',
+  '用脑不用手，万事做不到。': 'Using the brain without hands, nothing gets done.',
+  '用手又用脑，事事做得好。': 'Using both hands and brain, everything is done well.',
+  '一天，方方问爸爸：“我走，月亮也走。': 'One day, Fangfang asked Dad: “When I walk, the moon walks too.',
+  '月亮为什么跟人走？”': 'Why does the moon follow people?”',
+  '一天，方方问爸爸：“我走，月亮也走。月亮为什么跟人走？”': 'One day, Fangfang asked Dad: “When I walk, the moon walks too. Why does the moon follow people?”',
+  '爸爸说：“月亮很高很远，人在哪儿都能看得见，你才会觉得月亮跟人走。”': 'Dad said: “The moon is very high and far away, so people can see it from anywhere, which makes it seem to follow you.”',
+  '方方高兴地说：“我有点儿明白了。”': 'Fangfang said happily: “I understand a little now.”',
+  '夏天时，冬天在哪里？': 'In summer, where is winter?',
+  '冬天时，夏天在哪里？': 'In winter, where is summer?',
+  '天亮时，黑夜在哪里？': 'When day breaks, where is the dark night?',
+  '天黑时，光明在哪里？': 'When night falls, where is the light?',
+  '为什么河水会流动？': 'Why does river water flow?',
+  '为什么湖水又不流？': 'And why does lake water not flow?',
+  '为什么鸟儿不在水中飞？': 'Why don’t birds fly in the water?',
+  '为什么鱼儿不在天上游？': 'Why don’t fish swim in the sky?',
+  '要放假了。放假以后，你们想去哪儿？': 'The holiday is coming. Where would you like to go after school breaks up?',
+  '我想跟爸爸、妈妈去中国旅游。': 'I want to travel to China with Mum and Dad.',
+  '我想去动物园。': 'I want to go to the zoo.',
+  '我想去海洋公园游泳。': 'I want to go swimming at the ocean park.',
+  '我哪儿都不去，想帮妈妈做点儿家务活儿。': 'I’m not going anywhere; I want to help Mum with some housework.',
+  '祝你们假期快乐。': 'Wishing you all a happy holiday.',
+};
+
+// Detects script-style speaker turns like `方方：…冬冬：…` (ignores narrative quotes like `爸爸说：“…`).
+export function parseDialogueText(text) {
+  const source = String(text || '').trim();
+  const re = /(?:^|(?<=[。！？\n]))([\u4e00-\u9fff]{1,4})：(?!“)/gu;
+  const matches = [...source.matchAll(re)];
+  if (matches.length < 2) return null;
+  return matches.map((match, index) => {
+    const start = match.index + match[0].length;
+    const end = index + 1 < matches.length ? matches[index + 1].index : source.length;
+    return { speaker: match[1], chinese: source.slice(start, end).trim() };
+  }).filter(item => item.chinese);
+}
+
+function buildTextLines(lesson) {
+  const byChinese = new Map((lesson.phrases || []).map(p => [p.chinese, p]));
+  const dialogue = parseDialogueText(lesson.text);
+  if (dialogue) {
+    return dialogue.map(turn => {
+      const matched = byChinese.get(turn.chinese);
+      return {
+        speaker: turn.speaker,
+        chinese: turn.chinese,
+        pinyin: matched?.pinyin || transcriptPinyin(turn.chinese),
+        english: LESSON_LINE_ENGLISH[turn.chinese] || matched?.english || '',
+      };
+    });
+  }
+  return splitSentences(lesson.text).map(sentence => {
+    const matched = byChinese.get(sentence);
+    return {
+      chinese: sentence,
+      pinyin: matched?.pinyin || transcriptPinyin(sentence),
+      english: LESSON_LINE_ENGLISH[sentence] || matched?.english || '',
+    };
+  });
+}
+
 export function buildReadingRound(lesson, rng = Math.random) {
   const curated = READING[lesson.number];
   if (curated) {
-    return curated.map(passage => ({
-      title: passage.title, english: passage.english,
-      text: passage.useReading ? (lesson.study?.reading?.lines || []).map(line => line.chinese).join('')
-        : passage.useDialogue ? (lesson.study?.dialogue || []).map(line => `${line.speaker}：${line.chinese}`).join('\n') : lesson.text,
-      questions: passage.questions.map(question => ({ ...question, options: shuffle(question.options, rng) })),
-    }));
+    return curated.map(passage => {
+      let lines;
+      if (passage.useReading) {
+        lines = (lesson.study?.reading?.lines || []).map(line => ({ chinese: line.chinese, pinyin: line.pinyin, english: line.english }));
+      } else if (passage.useDialogue) {
+        lines = (lesson.study?.dialogue || []).map(line => ({ speaker: line.speaker, chinese: line.chinese, pinyin: line.pinyin, english: line.english }));
+      } else {
+        // For curated lessons (10 & 11), the first 5 phrases cover the full text line-by-line with exact pinyin and English.
+        const corePhrases = (lesson.phrases || []).slice(0, 5);
+        lines = corePhrases.length >= 4
+          ? corePhrases.map(line => ({ chinese: line.chinese, pinyin: line.pinyin, english: line.english }))
+          : buildTextLines(lesson);
+      }
+      const text = passage.useReading ? lines.map(line => line.chinese).join('')
+        : passage.useDialogue ? lines.map(line => `${line.speaker}：${line.chinese}`).join('\n') : lesson.text;
+      return {
+        title: passage.title, english: passage.english, text, lines,
+        isDialogue: lines.some(line => Boolean(line.speaker)),
+        questions: passage.questions.map(question => ({ ...question, options: shuffle(question.options, rng) })),
+      };
+    });
   }
   const phrases = lesson.phrases || [];
+  const lines = buildTextLines(lesson);
   return [{
-    title: lesson.title, english: lesson.englishTitle, text: lesson.text,
+    title: lesson.title, english: lesson.englishTitle, text: lesson.text, lines,
+    isDialogue: lines.some(line => Boolean(line.speaker)),
     questions: phrases.map(phrase => ({
       q: phrase.chinese, en: 'Which English meaning matches?', answer: phrase.english, english: true,
       options: shuffle([phrase.english, ...shuffle(phrases.filter(other => other !== phrase).map(other => other.english), rng).slice(0, 2)], rng),

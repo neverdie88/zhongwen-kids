@@ -1,13 +1,13 @@
 import { evaluateSpeechAttempt } from './speech-check.mjs';
 import { prepareBrowserRecognizer, releaseBrowserRecognizer, transcribeInBrowser } from './browser-asr.mjs';
 import { recordedAudioToSamples } from './audio-prep.mjs';
-import { tokenizePhrase, wordMeanings, characterMeanings, phraseMeanings } from './word-study.mjs?v=20261030-lesson11';
+import { tokenizePhrase, wordMeanings, characterMeanings, phraseMeanings } from './word-study.mjs?v=20261127-updates';
 import { chooseChineseVoice, voicePitch } from './voice-style.mjs';
 import { renderTranscript, transcriptPinyin } from './transcript-pinyin.mjs';
-import { buildLessonExercises } from './exercise-data.mjs?v=20261030-lesson11';
-import { buildWorkbookHomework } from './workbook-homework.mjs?v=20261030-lesson11';
-import { readProgress, saveProgress as persistProgress } from './progress-store.mjs?v=20261030-lesson11';
-import { createPracticeGames } from './practice-games-view.mjs?v=20261030-lesson11';
+import { buildLessonExercises } from './exercise-data.mjs?v=20261127-updates';
+import { buildWorkbookHomework } from './workbook-homework.mjs?v=20261127-updates';
+import { readProgress, saveProgress as persistProgress } from './progress-store.mjs?v=20261127-updates';
+import { createPracticeGames } from './practice-games-view.mjs?v=20261127-updates';
 
 const app = document.getElementById('app');
 const toastEl = document.getElementById('toast');
@@ -47,7 +47,7 @@ const state = {
   practice: newPractice(), traceDrawn: false, traceCharacter: null, studyTab: 'chars',
   wordDetail: null,
   homeworkLesson: 1, homeworkMode: 'chinese', homework: null,
-  workbookLesson: 1, workbookMode: 'core', workbookGuideDay: 'monday', workbookWriteChar: null, workbook: null,
+  workbookLesson: 1, workbookMode: 'core', workbookType: 'all', workbookGuideDay: 'monday', workbookWriteChar: null, workbook: null,
   speechRecognizer: readSpeechRecognizer(), voiceStyle: readVoiceStyle(), settingsReturnView: 'home',
 };
 
@@ -84,6 +84,13 @@ function renderSpeakingPhrase(phrase, extraClass = '') {
   return `<div class="speaking-phrase ${extraClass}" aria-label="${escapeHtml(phrase.chinese)}">${tokens.map(token => token.isChinese
     ? `<button type="button" class="speaking-word" data-action="word-detail" data-word="${escapeHtml(token.text)}" data-pinyin="${escapeHtml(token.pinyin)}" data-meaning="${escapeHtml(token.meaning)}" aria-label="Explore ${escapeHtml(token.text)}, ${escapeHtml(token.pinyin)}"><span class="speaking-pinyin">${escapeHtml(token.pinyin)}</span><span class="speaking-hanzi hanzi">${escapeHtml(token.text)}</span></button>`
     : `<span class="speaking-punctuation hanzi" aria-hidden="true">${escapeHtml(token.text)}</span>`).join('')}</div>`;
+}
+
+function renderClickableChinese(chinese, pinyin = '') {
+  const tokens = tokenizePhrase(chinese, pinyin || transcriptPinyin(chinese));
+  return tokens.map(token => token.isChinese
+    ? `<button type="button" class="reading-word hanzi" data-action="word-detail" data-word="${escapeHtml(token.text)}" data-pinyin="${escapeHtml(token.pinyin || transcriptPinyin(token.text))}" data-meaning="${escapeHtml(token.meaning || wordMeanings[token.text] || characterMeanings[token.text] || 'Chinese word')}" title="Tap for pinyin, meaning & stroke order">${escapeHtml(token.text)}</button>`
+    : `<span class="reading-punct hanzi">${escapeHtml(token.text)}</span>`).join('');
 }
 
 function renderWordDialog() {
@@ -745,7 +752,7 @@ function renderLessonStudy(current) {
       <div class="study-sentence-list">${study.questions.map(item => `<div class="study-sentence-item">${renderSpeakingPhrase(item, 'study-phrase')}<div class="study-sentence-bar"><span>${escapeHtml(item.english)}</span><button type="button" class="btn btn-light btn-small" data-action="study-speak" data-text="${escapeHtml(item.chinese)}">🔊 Hear question</button></div></div>`).join('')}</div>` : ''}
       ${study.reading ? `<div class="study-reading-box">
         <div class="study-subhead-row"><h3 class="study-subhead">阅读 · 《${escapeHtml(study.reading.title)}》 (${escapeHtml(study.reading.englishTitle)} · ${escapeHtml(labels.readingPage || 'p. 74')})</h3><button type="button" class="btn btn-light btn-small" data-action="study-speak" data-text="${escapeHtml(study.reading.lines.map(l => l.chinese).join(''))}">🔊 Hear story</button></div>
-        ${study.reading.lines.map(line => `<div class="study-reading-line"><p class="study-reading-pinyin">${escapeHtml(line.pinyin)}</p><p class="study-reading-hanzi hanzi">${escapeHtml(line.chinese)}</p><p class="study-reading-eng">${escapeHtml(line.english)}</p><button type="button" class="btn btn-light btn-small" data-action="study-speak" data-text="${escapeHtml(line.chinese)}">🔊 Hear paragraph</button></div>`).join('')}
+        ${study.reading.lines.map(line => `<div class="study-reading-line"><p class="study-reading-hanzi hanzi">${renderClickableChinese(line.chinese, line.pinyin)}</p><p class="study-reading-pinyin">${escapeHtml(line.pinyin)}</p><p class="study-reading-eng">${escapeHtml(line.english)}</p><button type="button" class="btn btn-light btn-small" data-action="study-speak" data-text="${escapeHtml(line.chinese)}">🔊 Hear paragraph</button></div>`).join('')}
       </div>` : ''}
     </div>` : ''}
   </section>`;
@@ -920,29 +927,56 @@ const workbookOptionMeanings = {
   写到右: 'write (all the way) to the right', 飞到北: 'fly to the north', 开到北: 'drive to the north', 流到东: 'flow to the east',
   王: 'king', 耳: 'ear', 夂: 'the 折文 radical (as in 冬、条)', 口: 'mouth', 曰: 'the 曰 radical (as in 最)', 囗: 'the enclosing box radical (as in 国)', 夕: 'evening; the 夕 radical (as in 名、多)',
 };
-function workbookCardsForMode(pack, mode) {
-  if (!pack.days || mode === 'core') return pack.cards;
-  if (mode === 'all') return pack.days.flatMap(day => day.cards);
-  return pack.days.find(day => day.id === mode)?.cards || pack.cards;
+function workbookCardsForMode(pack, mode, typeFilter = 'all') {
+  const base = !pack.days || mode === 'core' ? pack.cards
+    : mode === 'all' ? pack.days.flatMap(day => day.cards)
+    : pack.days.find(day => day.id === mode)?.cards || pack.cards;
+  return typeFilter && typeFilter !== 'all' ? base.filter(card => card.type === typeFilter) : base;
+}
+function workbookCardPreview(card) {
+  if (card.type === 'write') return (card.characters?.length ? card.characters.join(' ') : card.character);
+  if (card.type === 'strokes') return `${card.character} (?画)`;
+  if (card.type === 'parts') return `${card.pieces.join(' + ')} = ?`;
+  if (card.type === 'spell') return card.clue ? card.clue.replace(/^\d+(\(\d+\))?\.\s*/, '').slice(0, 26) : card.answer;
+  if (card.type === 'cloze') return `${card.prefix}＿${card.suffix}`.slice(0, 22);
+  if (card.type === 'order') return card.english.slice(0, 28);
+  if (card.type === 'read') return card.phrase?.chinese?.slice(0, 18) || 'Read aloud';
+  return '';
 }
 const workbookCard = () => state.workbook?.pack.cards[state.workbook.index];
-function startWorkbook(number, replay = false, mode = null) {
+function resetWorkbookCardState(homework) {
+  homework.choice = null; homework.lastChoice = null; homework.wrong = new Set();
+  homework.selected = []; homework.checked = false; homework.drawn = false;
+  homework.hint = ''; homework.practice = newPractice();
+  state.workbookWriteChar = null;
+}
+function startWorkbook(number, replay = false, mode = null, startIndex = null, typeFilter = null) {
   stopListening();
   if (state.wordDetail) closeWordDialog();
   const lessonData = book.lessons.find(item => item.number === number);
   if (!lessonData) return;
   const basePack = buildWorkbookHomework(lessonData);
   const chosenMode = basePack.days ? (mode || state.workbookMode || 'core') : 'core';
+  const chosenType = typeFilter !== null ? typeFilter : (mode !== null && mode !== state.workbookMode ? 'all' : state.workbookType || 'all');
   state.workbookLesson = number;
   state.workbookMode = chosenMode;
+  state.workbookType = chosenType;
   state.workbookWriteChar = null;
   const saved = progress.workbookHomework[number];
-  const cards = workbookCardsForMode(basePack, chosenMode);
-  const resumeIndex = chosenMode === 'core' ? (replay || saved?.completed ? 0 : saved?.index || 0) : 0;
+  const cards = workbookCardsForMode(basePack, chosenMode, chosenType);
+  if (!cards.length) return;
+  const resumeIndex = startIndex !== null
+    ? startIndex
+    : (chosenMode === 'core' && chosenType === 'all' ? (replay || saved?.completed ? 0 : saved?.index || 0) : 0);
+  const clampedIndex = Math.min(Math.max(0, resumeIndex), Math.max(0, cards.length - 1));
+  const done = new Set();
+  if (startIndex === null && chosenMode === 'core' && chosenType === 'all' && !replay && !saved?.completed) {
+    for (let i = 0; i < clampedIndex; i++) done.add(i);
+  }
   state.workbook = {
-    lesson: number, mode: chosenMode,
+    lesson: number, mode: chosenMode, typeFilter: chosenType,
     pack: { ...basePack, cards },
-    index: Math.min(resumeIndex, Math.max(0, cards.length - 1)),
+    index: clampedIndex, done, finished: false,
     choice: null, lastChoice: null, wrong: new Set(), selected: [], checked: false,
     drawn: false, hint: '', practice: newPractice(),
   };
@@ -950,23 +984,40 @@ function startWorkbook(number, replay = false, mode = null) {
   render();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
+function jumpWorkbook(index) {
+  const homework = state.workbook;
+  if (!homework || !Number.isInteger(index) || index < 0 || index >= homework.pack.cards.length) return;
+  stopListening();
+  homework.finished = false;
+  homework.index = index;
+  resetWorkbookCardState(homework);
+  render();
+}
 function advanceWorkbook() {
   const homework = state.workbook;
-  if (!homework || homework.index >= homework.pack.cards.length) return;
-  homework.index++;
-  homework.choice = null; homework.lastChoice = null; homework.wrong = new Set();
-  homework.selected = []; homework.checked = false; homework.drawn = false;
-  homework.hint = ''; homework.practice = newPractice();
-  state.workbookWriteChar = null;
-  if (homework.mode === 'core') {
+  if (!homework || homework.finished) return;
+  const total = homework.pack.cards.length;
+  homework.done.add(homework.index);
+  resetWorkbookCardState(homework);
+  let nextIndex = -1;
+  for (let i = homework.index + 1; i < total; i++) if (!homework.done.has(i)) { nextIndex = i; break; }
+  if (nextIndex === -1) for (let i = 0; i < homework.index; i++) if (!homework.done.has(i)) { nextIndex = i; break; }
+  const allDone = nextIndex === -1;
+  if (allDone) {
+    homework.finished = true;
+    homework.index = total;
+  } else {
+    homework.index = nextIndex;
+  }
+  if (homework.mode === 'core' && homework.typeFilter === 'all') {
     progress.workbookHomework[homework.lesson] = {
-      index: homework.index, completed: homework.index === homework.pack.cards.length,
+      index: allDone ? total : homework.index, completed: allDone,
     };
     saveProgress();
-  } else if (homework.index === homework.pack.cards.length) {
+  } else if (allDone && homework.typeFilter === 'all') {
     saveWorkbookDayDone(homework.lesson, homework.mode);
   }
-  if (homework.index === homework.pack.cards.length) chime();
+  if (allDone) chime();
   render();
 }
 function workbookChoiceOptions(card) {
@@ -1020,7 +1071,7 @@ function renderWorkbookTask(card) {
   const accepted = ['accepted', 'skipped'].includes(practice.status);
   return `<h2>Read this aloud</h2>${renderSpeakingPhrase(card.phrase, 'workbook-read-phrase')}
     <p class="word-tap-hint">Tap a word to hear it, see its meaning, and watch how to write it.</p>
-    ${card.extraText ? `<div class="workbook-extra-reading"><span class="eyebrow">Printed workbook reading · p. ${card.page}</span><p class="hanzi">${escapeHtml(card.extraText)}</p><button type="button" class="btn btn-light btn-small" data-action="workbook-hear" data-text="${escapeHtml(card.extraText)}">🔊 Hear full passage</button></div>` : ''}
+    ${card.extraText ? `<div class="workbook-extra-reading"><span class="eyebrow">Printed workbook reading · p. ${card.page}</span><p class="hanzi">${renderClickableChinese(card.extraText)}</p><button type="button" class="btn btn-light btn-small" data-action="workbook-hear" data-text="${escapeHtml(card.extraText)}">🔊 Hear full passage</button></div>` : ''}
     ${practice.transcript ? renderTranscript(practice.transcript) : ''}
     ${practice.message ? `<div class="feedback ${accepted ? 'good' : 'try'}" role="status">${escapeHtml(practice.message)}</div>` : ''}
     <div class="card-actions"><button class="btn btn-light" data-action="workbook-hear" data-text="${escapeHtml(card.phrase.chinese)}">🔊 Hear it</button>
@@ -1070,34 +1121,51 @@ function renderWorkbook() {
     const saved = progress.workbookHomework[state.workbookLesson];
     const doneDays = readWorkbookDays();
     const activeMode = selectedPack.days ? (state.workbookMode || 'core') : 'core';
-    const previewCards = workbookCardsForMode(selectedPack, activeMode);
+    const modeCards = workbookCardsForMode(selectedPack, activeMode, 'all');
+    const availableTypes = Object.keys(workbookLabels).filter(type => modeCards.some(card => card.type === type));
+    const activeType = state.workbookType !== 'all' && availableTypes.includes(state.workbookType) ? state.workbookType : 'all';
+    const previewCards = workbookCardsForMode(selectedPack, activeMode, activeType);
     const activeDayObj = selectedPack.days?.find(d => d.id === activeMode);
-    const startLabel = activeMode === 'core'
-      ? (saved?.completed ? 'Play 7-card set again' : saved?.index ? `Continue card ${saved.index + 1}` : 'Start 7-card homework')
-      : activeMode === 'all'
-        ? `Start all 5 days (${previewCards.length} cards)`
-        : `Start ${activeDayObj?.chineseDay || ''} ${activeDayObj?.day || ''} (${previewCards.length} cards)`;
-    return `<div class="section-intro workbook-intro"><span class="eyebrow">Book 2 · Workbooks A and B</span><h1 class="page-title">Workbook homework ✏️</h1><p class="lead">Pick a lesson. Each set follows pages from that lesson’s printed workbook, with interactive versions of its exercises.</p></div>
+    const startLabel = activeType !== 'all'
+      ? `Start ${workbookLabels[activeType]} (${previewCards.length} card${previewCards.length === 1 ? '' : 's'})`
+      : activeMode === 'core'
+        ? (saved?.completed ? 'Play 7-card set again' : saved?.index ? `Continue card ${saved.index + 1}` : 'Start 7-card homework')
+        : activeMode === 'all'
+          ? `Start all 5 days (${previewCards.length} cards)`
+          : `Start ${activeDayObj?.chineseDay || ''} ${activeDayObj?.day || ''} (${previewCards.length} cards)`;
+    return `<div class="section-intro workbook-intro"><span class="eyebrow">Book 2 · Workbooks A and B</span><h1 class="page-title">Workbook homework ✏️</h1><p class="lead">Pick a lesson, filter by activity type, or tap any activity below to jump right in — no need to go Monday to Friday in order.</p></div>
       <section class="workbook-setup panel"><h2>Choose a lesson</h2><label class="homework-field">Lesson<select id="workbook-lesson">${book.lessons.map(item => `<option value="${item.number}" ${state.workbookLesson === item.number ? 'selected' : ''}>${item.number}. ${escapeHtml(item.title)} · ${escapeHtml(item.englishTitle)}</option>`).join('')}</select></label>
-      <div class="workbook-source"><strong>Workbook ${selectedPack.booklet}</strong><span>Printed pages ${selectedPack.firstPage}–${selectedPack.lastPage}</span><span>${previewCards.length} activities · ${selectedPack.days ? 'Full Monday–Friday sets available' : '5 workbook days'}</span></div>
-      ${selectedPack.days ? `<div class="workbook-day-selector"><h3 class="workbook-subhead">Choose a homework set for Lesson ${selected.number}</h3><div class="workbook-day-grid">
+      <div class="workbook-source"><strong>Workbook ${selectedPack.booklet}</strong><span>Printed pages ${selectedPack.firstPage}–${selectedPack.lastPage}</span><span>${previewCards.length} activities shown · tap any card to start</span></div>
+      ${selectedPack.days ? `<div class="workbook-day-selector"><h3 class="workbook-subhead">Choose a day or full week for Lesson ${selected.number}</h3><div class="workbook-day-grid">
         <button type="button" class="workbook-day-btn ${activeMode === 'core' ? 'active' : ''}" data-action="workbook-select-mode" data-mode="core"><strong>Quick 7-Card Set ${saved?.completed ? '✓' : ''}</strong><span>Selected highlights · pp. ${selectedPack.firstPage}–${selectedPack.lastPage}</span><small>7 cards</small></button>
         ${selectedPack.days.map(day => `<button type="button" class="workbook-day-btn ${activeMode === day.id ? 'active' : ''}" data-action="workbook-select-mode" data-mode="${escapeHtml(day.id)}"><strong class="hanzi">${escapeHtml(day.chineseDay)} · ${escapeHtml(day.day)} ${doneDays[`${selected.number}:${day.id}`] ? '✓' : ''}</strong><span>${escapeHtml(day.summary)}</span><small>pp. ${escapeHtml(day.pages)} · ${day.cards.length} cards</small></button>`).join('')}
-        <button type="button" class="workbook-day-btn ${activeMode === 'all' ? 'active' : ''}" data-action="workbook-select-mode" data-mode="all"><strong>All 5 Days · Full Week ${doneDays[`${selected.number}:all`] ? '✓' : ''}</strong><span>Every Monday–Friday exercise in order</span><small>pp. ${selectedPack.firstPage}–${selectedPack.lastPage} · ${selectedPack.days.reduce((sum, d) => sum + d.cards.length, 0)} cards</small></button>
+        <button type="button" class="workbook-day-btn ${activeMode === 'all' ? 'active' : ''}" data-action="workbook-select-mode" data-mode="all"><strong>All 5 Days · Full Week ${doneDays[`${selected.number}:all`] ? '✓' : ''}</strong><span>Every Monday–Friday exercise — jump to any activity</span><small>pp. ${selectedPack.firstPage}–${selectedPack.lastPage} · ${selectedPack.days.reduce((sum, d) => sum + d.cards.length, 0)} cards</small></button>
       </div></div>` : ''}
-      <div class="workbook-card-list">${previewCards.map(card => `<span>${escapeHtml(workbookLabels[card.type])} <small>${escapeHtml(card.day)} · p. ${card.page}</small></span>`).join('')}</div>
-      <p class="homework-note">Wrong answers stay on the same card until corrected. Drawing and speaking have clear practice checks; the microphone can mishear a child.</p>
+      <div class="workbook-type-filter" role="group" aria-label="Filter activities by type">
+        <button type="button" class="workbook-type-pill ${activeType === 'all' ? 'active' : ''}" data-action="workbook-select-type" data-type="all">All activities (${modeCards.length})</button>
+        ${availableTypes.map(type => {
+          const count = modeCards.filter(card => card.type === type).length;
+          return `<button type="button" class="workbook-type-pill ${activeType === type ? 'active' : ''}" data-action="workbook-select-type" data-type="${escapeHtml(type)}">${escapeHtml(workbookLabels[type])} (${count})</button>`;
+        }).join('')}
+      </div>
+      <div class="workbook-card-list" role="list" aria-label="Choose an activity to start">${previewCards.map((card, index) => `<button type="button" class="workbook-card-pick" data-action="workbook-start-card" data-index="${index}">
+        <span class="workbook-card-pick-top"><strong>${index + 1}. ${escapeHtml(workbookLabels[card.type])}</strong><small>${escapeHtml(card.day)} · p. ${card.page}</small></span>
+        <span class="workbook-card-pick-preview hanzi">${escapeHtml(workbookCardPreview(card))}</span>
+      </button>`).join('')}</div>
+      <p class="homework-note">Tap any activity above to start there, or switch activities at any time while practising. Wrong answers stay on the same card until corrected.</p>
       <div class="card-actions"><button class="btn btn-primary" data-action="workbook-start">${escapeHtml(startLabel)} →</button></div></section>
       ${renderWorkbookGuide(selected, selectedPack)}`;
   }
   const lessonData = book.lessons.find(item => item.number === homework.lesson);
   const total = homework.pack.cards.length;
-  if (homework.index >= total) return `<div class="section-intro workbook-intro"><button class="review-back" data-action="workbook-back">← Choose another lesson or day</button><span class="eyebrow">Workbook ${homework.pack.booklet} · Lesson ${homework.lesson}</span><h1 class="page-title">Homework complete! ★</h1></div>
-    <section class="workbook-card panel workbook-done"><div class="result-stars" aria-hidden="true">✓</div><h2>Great work on <span class="hanzi">${escapeHtml(lessonData.title)}</span>!</h2><p>You finished all ${total} workbook activities in this set. Play again any time or pick another day.</p><div class="card-actions"><button class="btn btn-light" data-action="workbook-replay">Play again</button><button class="btn btn-primary" data-action="workbook-back">Choose another set →</button></div></section>`;
+  const doneCount = homework.done.size;
+  if (homework.finished || homework.index >= total) return `<div class="section-intro workbook-intro"><button class="review-back" data-action="workbook-back">← Choose another lesson or activity</button><span class="eyebrow">Workbook ${homework.pack.booklet} · Lesson ${homework.lesson}</span><h1 class="page-title">Homework complete! ★</h1></div>
+    <section class="workbook-card panel workbook-done"><div class="result-stars" aria-hidden="true">✓</div><h2>Great work on <span class="hanzi">${escapeHtml(lessonData.title)}</span>!</h2><p>You finished all ${total} workbook activities in this set. Play again any time or pick another activity.</p><div class="card-actions"><button class="btn btn-light" data-action="workbook-replay">Play again</button><button class="btn btn-primary" data-action="workbook-back">Choose another set →</button></div></section>`;
   const card = workbookCard();
-  return `<div class="section-intro workbook-intro"><button class="review-back" data-action="workbook-back">← Choose another lesson or day</button><span class="eyebrow">Workbook ${card.booklet} · Lesson ${homework.lesson} · ${card.day}</span><h1 class="page-title hanzi">${escapeHtml(lessonData.title)}</h1><p class="lead">Adapted from printed workbook page ${card.page}.</p></div>
-    <div class="homework-top"><span>${homework.index} of ${total} cards finished</span><span>${escapeHtml(workbookLabels[card.type])} · p. ${card.page}</span></div>
-    <div class="homework-meter" role="progressbar" aria-valuenow="${homework.index}" aria-valuemin="0" aria-valuemax="${total}" aria-label="Workbook homework progress"><span style="width:${100 * homework.index / total}%"></span></div>
+  return `<div class="section-intro workbook-intro"><button class="review-back" data-action="workbook-back">← Choose another lesson or activity</button><span class="eyebrow">Workbook ${card.booklet} · Lesson ${homework.lesson} · ${card.day}</span><h1 class="page-title hanzi">${escapeHtml(lessonData.title)}</h1><p class="lead">Adapted from printed workbook page ${card.page}. Jump to any activity below in any order.</p></div>
+    <div class="homework-top"><span>${doneCount} of ${total} cards finished</span><span>${escapeHtml(workbookLabels[card.type])} · p. ${card.page}</span></div>
+    <div class="homework-meter" role="progressbar" aria-valuenow="${doneCount}" aria-valuemin="0" aria-valuemax="${total}" aria-label="Workbook homework progress"><span style="width:${100 * doneCount / total}%"></span></div>
+    <nav class="workbook-jump-strip" aria-label="Jump to any activity">${homework.pack.cards.map((item, idx) => `<button type="button" class="workbook-jump-pill ${idx === homework.index ? 'active' : ''} ${homework.done.has(idx) ? 'done' : ''}" data-action="workbook-jump" data-index="${idx}" title="${escapeHtml(workbookLabels[item.type])} (${escapeHtml(item.day)} · p. ${item.page})">${homework.done.has(idx) ? '✓ ' : ''}${idx + 1}. ${escapeHtml(workbookLabels[item.type])}</button>`).join('')}</nav>
     <section class="workbook-card panel" aria-live="polite"><span class="exercise-tag">Card ${homework.index + 1} of ${total} · ${escapeHtml(card.day)} · p. ${card.page}</span>${renderWorkbookTask(card)}</section>`;
 }
 
@@ -1269,8 +1337,11 @@ document.addEventListener('click', event => {
     return;
   }
   if (action === 'lesson-workbook') return startWorkbook(Number(target.dataset.lesson));
-  if (action === 'workbook-select-mode') { state.workbookMode = target.dataset.mode; return render(); }
-  if (action === 'workbook-start-mode') return startWorkbook(state.workbookLesson, true, target.dataset.mode);
+  if (action === 'workbook-select-mode') { state.workbookMode = target.dataset.mode; state.workbookType = 'all'; return render(); }
+  if (action === 'workbook-select-type') { state.workbookType = target.dataset.type; return render(); }
+  if (action === 'workbook-start-mode') return startWorkbook(state.workbookLesson, true, target.dataset.mode, null, 'all');
+  if (action === 'workbook-start-card') return startWorkbook(state.workbookLesson, true, state.workbookMode, Number(target.dataset.index), state.workbookType);
+  if (action === 'workbook-jump' && state.workbook) return jumpWorkbook(Number(target.dataset.index));
   if (action === 'workbook-guide-day') { state.workbookGuideDay = target.dataset.day; return render(); }
   if (action === 'workbook-select-write-char' && workbookCard()?.type === 'write') {
     state.workbookWriteChar = target.dataset.char;
@@ -1280,7 +1351,7 @@ document.addEventListener('click', event => {
   }
   if (action === 'workbook-start') return startWorkbook(state.workbookLesson);
   if (action === 'workbook-back') { stopListening(); state.workbook = null; return render(); }
-  if (action === 'workbook-replay' && state.workbook) return startWorkbook(state.workbook.lesson, true, state.workbook.mode);
+  if (action === 'workbook-replay' && state.workbook) return startWorkbook(state.workbook.lesson, true, state.workbook.mode, 0, state.workbook.typeFilter);
   if (action === 'workbook-hear') return speak(target.dataset.text);
   if (action === 'workbook-clear-drawing' && workbookCard()?.type === 'write') {
     document.getElementById('workbook-trace-canvas')?.getContext('2d')?.clearRect(0, 0, 520, 520);
@@ -1599,6 +1670,7 @@ document.addEventListener('change', event => {
   if (event.target.id === 'workbook-lesson') {
     state.workbookLesson = Number(event.target.value);
     state.workbookMode = 'core';
+    state.workbookType = 'all';
     render();
   }
   if (event.target.id === 'homework-lesson') {
@@ -1626,4 +1698,16 @@ async function init() {
   } catch (error) { app.innerHTML = `<div class="loading-card panel">${escapeHtml(error.message)}<br>Refresh this page to try again.</div>`; }
 }
 
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  const isSecure = window.location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(window.location.hostname);
+  if (!isSecure) return;
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(new URL('sw.js', import.meta.url)).catch(error => {
+      console.warn('Service worker registration failed:', error);
+    });
+  });
+}
+
+registerServiceWorker();
 init();
