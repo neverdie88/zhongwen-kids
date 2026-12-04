@@ -1,6 +1,6 @@
 // Service Worker for Little Lantern (Zhongwen Book 2 PWA).
 // Uses relative URLs so it works both at `/` (local) and `/zhongwen-kids/` (GitHub Pages).
-const CACHE_NAME = 'little-lantern-v20261127-pwa';
+const CACHE_NAME = 'little-lantern-v20261127-lesson12';
 const PRECACHE_URLS = [
   './',
   'manifest.webmanifest',
@@ -15,16 +15,17 @@ const PRECACHE_URLS = [
   'exercise-types.css',
   'lesson-progress.css',
   'new-exercises.css',
-  'workbook-homework.css?v=20261127-updates',
-  'practice-games.css?v=20261127-updates',
-  'app.js?v=20261127-updates',
-  'word-study.mjs?v=20261127-updates',
-  'exercise-data.mjs?v=20261127-updates',
+  'workbook-homework.css?v=20261127-lesson12',
+  'practice-games.css?v=20261127-lesson12',
+  'focus-layout.css?v=20261127-lesson12',
+  'app.js?v=20261127-lesson12',
+  'word-study.mjs?v=20261127-lesson12',
+  'exercise-data.mjs?v=20261127-lesson12',
   'extra-exercise-data.mjs',
-  'workbook-homework.mjs?v=20261127-updates',
-  'progress-store.mjs?v=20261127-updates',
-  'practice-games.mjs?v=20261127-updates',
-  'practice-games-view.mjs?v=20261127-updates',
+  'workbook-homework.mjs?v=20261127-lesson12',
+  'progress-store.mjs?v=20261127-lesson12',
+  'practice-games.mjs?v=20261127-lesson12',
+  'practice-games-view.mjs?v=20261127-lesson12',
   'speech-check.mjs',
   'browser-asr.mjs',
   'audio-prep.mjs',

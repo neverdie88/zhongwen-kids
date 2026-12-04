@@ -13,7 +13,7 @@ const pictureScenes = {
   9: { answer: 2, scenes: [[0, '❄️🧥', 'A cold winter day'], [1, '🌙🌑', 'The dark night'], [2, '🏞️➡️', 'River water flowing']] },
   10: { answer: 1, scenes: [[0, '🌧️💧☁️', 'Spring raindrops falling from clouds'], [1, '🌱⬆️🌧️', 'A seed sprouting in the spring rain'], [3, '🌳🌸🌧️', 'A fruit tree blooming in the spring rain']] },
   11: { answer: 3, scenes: [[1, '🟡🏞️', 'The Yellow River in ancient China'], [3, '⛰️➡️🌊', 'Rivers flowing from the western mountains east to the sea'], [4, '❤️🏞️', 'Children who love the rivers']] },
-  12: { answer: 2, scenes: [[0, '🏫🎉', 'School holidays beginning'], [2, '🦒🐘', 'Visiting the zoo'], [3, '☀️😊', 'Enjoying a happy holiday']] },
+  12: { answer: 2, scenes: [[0, '🏫🎉', 'School holidays beginning'], [2, '🦒🐘', 'Visiting the zoo'], [3, '🏊🐠', 'Swimming at the ocean park']] },
 };
 
 const missingWords = {
@@ -43,7 +43,7 @@ const dialogues = {
   9: { prompt: '冬天。', english: 'Winter! Ask where it is.', answer: 0, options: [0, 1, 2] },
   10: { prompt: '下雨了，种子说什么？', english: 'It is raining. What does the seed say?', answer: 1, options: [1, 2, 3] },
   11: { prompt: '中国最长的江叫什么？', english: 'What is China’s longest river called?', answer: 0, options: [0, 1, 4] },
-  12: { prompt: '你们想去哪儿？', english: 'Where do you want to go?', answer: 2, options: [0, 1, 2] },
+  12: { prompt: '放假以后，你想去哪儿？', english: 'Where do you want to go in the holidays?', answer: 2, options: [2, 5, 0] },
 };
 
 // Play the full word where a single character might be read differently out of context.

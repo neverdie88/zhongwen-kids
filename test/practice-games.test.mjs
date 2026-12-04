@@ -203,3 +203,23 @@ test('reading passages provide aligned pinyin and English per line, plus speaker
   assert.equal(lesson11Dialogue.lines[1].speaker, '方方');
   assert.equal(parseDialogueText(book.lessons[2].text), null, 'narrative quotes are not speaker-diarized');
 });
+
+test('Lesson 12 games use 《放假了》 content: radicals, look-alikes, dictation, reading with speakers and 想 sentences', () => {
+  const lesson12 = book.lessons.find(item => item.number === 12);
+  const radical = buildRadicalSort(lesson12, seededRandom(2));
+  assert.deepEqual(radical.buckets.map(bucket => bucket.radical), ['方', '忄', '氵', '灬']);
+  for (const char of ['旅', '快', '海', '点']) assert.ok(radical.tiles.some(tile => tile.char === char), char);
+  const lookalike = buildLookalikeRound(lesson12, seededRandom(1));
+  assert.ok(lookalike.length >= 14);
+  assert.ok(lookalike.some(item => item.answer === '泳' && item.options.includes('冰')));
+  assert.deepEqual(buildDictationRound(lesson12).map(item => item.text), ['放假', '以后', '旅游', '动物', '海洋', '公园']);
+  const reading = buildReadingRound(lesson12, seededRandom(3));
+  assert.deepEqual(reading.map(passage => passage.title), ['放假了', '对话', '我们绝不开门']);
+  assert.ok(reading.every(passage => passage.isDialogue));
+  assert.equal(reading[0].lines[4].pinyin, lesson12.phrases[4].pinyin);
+  assert.equal(reading[2].lines[0].speaker, '狼');
+  assert.equal(buildSequenceRounds(lesson12)[0].items[0].emoji, '🐺');
+  const kit = sentenceKit(lesson12);
+  assert.equal(checkSentence(kit, '云云', '想', '帮妈妈做家务活儿').english, 'Yunyun wants to help Mum with the housework.');
+  assert.equal(checkSentence(kit, '我', '想', '去游泳').chinese, '我想去游泳。');
+});

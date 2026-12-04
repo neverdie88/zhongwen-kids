@@ -110,10 +110,24 @@ const source = {
   },
   12: {
     days: [77, 79, 82, 85, 88], endPage: 90, pages: [77, 78, 83, 84, 80, 79, 90], strokes: 11,
-    parts: { pieces: ['方', '攵'], answer: '放', options: ['放', '旅', '方'], meaning: 'to let go; in 放假, to have a holiday' },
-    spell: { answer: '放假', options: ['放假', '放价', '放佳'] },
-    cloze: { prefix: '爸爸', answer: '告诉', suffix: '我，明天我们去动物园。', options: ['告诉', '游泳', '旅游'], english: 'Dad told me we are going to the zoo tomorrow.' },
-    order: { answer: ['我', '想', '去', '游泳', '。'], english: 'I want to go swimming.' }, readPhrase: 2,
+    characters: ['假', '以', '旅', '物', '海', '洋', '公', '泳', '帮', '点', '务', '活', '快', '乐'],
+    parts: {
+      pieces: ['方', '攵'], answer: '放', options: ['放', '旅', '方'], meaning: 'to let go; in 放假, to have a holiday',
+      note: 'p. 83 照例子写汉字：邦+巾=帮，夂+力=务，方+攵=放，氵+每=海，氵+羊=洋。',
+    },
+    spell: {
+      answer: '放假', options: ['放假', '放价', '放佳'], clue: 'to have a holiday (p. 84 改错别字)',
+      note: 'p. 84 改错别字答案：帮、务、海、旅、物。',
+    },
+    cloze: {
+      prefix: '爸爸', answer: '告诉', suffix: '我，明天我们去动物园。', options: ['告诉', '游泳', '旅游'], english: 'Dad told me we are going to the zoo tomorrow. (p. 80)',
+      note: 'pp. 80–81 选词语填空：(1) 旅游 (2) 告诉 (3) 家务活儿 (4) 游泳 (5) 快乐。',
+    },
+    order: {
+      answer: ['我', '想', '去', '游泳', '。'], english: 'I want to go swimming. (p. 79)',
+      note: 'p. 79 连词成句：(1) 我想去游泳。(2) 哥哥想买一件玩具。(3) 我想和你去旅游。(4) 我要去中国旅游。(5) 我帮姐姐收拾房间。(6) 谁帮爷爷买面包？',
+    },
+    readPhrase: 2,
   },
 };
 
@@ -423,6 +437,161 @@ function buildLesson11Days(lesson) {
   return prepareDays(rawDays, 'A');
 }
 
+// Workbook B, Lesson 12《放假了》, printed pages 77–90 (PDF pages 81–94).
+function buildLesson12Days(lesson) {
+  const wishes = '假期快乐，祝大家假期快乐。生日快乐，祝你生日快乐。新年快乐，祝爷爷奶奶新年快乐。';
+  const rawDays = [
+    {
+      id: 'monday',
+      day: 'Monday',
+      chineseDay: '星期一',
+      pages: '77–79',
+      summary: 'Write 假以旅物泳点 · Count strokes · Compare look-alikes · Read aloud · Build characters · Sentences with 想',
+      guide: [
+        { title: '1. 写一写 (p. 77)', detail: '假 (11画) · 以 (4画) · 旅 (10画) · 物 (8画) · 泳 (8画) · 点 (9画)' },
+        { title: '2. 数笔画，填空 (p. 78)', detail: '(1) “假”一共有 11 画，部首是 亻。 (2) “以”一共有 4 画，第二画是 丶（点）。 (3) “点”一共有 9 画，部首是 灬。 (4) “乐”一共有 5 画，第二画是 𠃊（竖折）。' },
+        { title: '3. 比一比，再组词语 (p. 78)', detail: '假（放假）/ 做（做工） | 条（一条）/ 务（家务） | 花（开花）/ 华（中华） | 以（以后）/ 从（从西到东）' },
+        { title: '4. 读一读 (p. 78)', detail: '放假了 放学了 下雨了 下雪了 长大了 明白了 / 八点 九点 十点 十一点 十二点 / 做点儿家务活儿 做点儿工作 买点儿水果 买点儿面包 / 学点儿中文 有点儿不高兴 有点儿大 有点儿长', speakText: '放假了，放学了，下雨了，下雪了，长大了，明白了。做点儿家务活儿，做点儿工作，买点儿水果，买点儿面包，学点儿中文。' },
+        { title: '5. 照例子写汉字 (p. 78)', detail: '例：方 + 攵 → 放 | 氵 + 永 → 泳 | 占 + 灬 → 点 | 亻 + 叚 → 假 | 忄 + 夬 → 快 | 夂 + 力 → 务' },
+        { title: '6. 连词成句 (p. 79)', detail: '(1) 我想去游泳。 (2) 哥哥想买一件玩具。 (3) 我想和你去旅游。 (4) 我要去中国旅游。 (5) 我帮姐姐收拾房间。 (6) 谁帮爷爷买面包？', speakText: '我想去游泳。哥哥想买一件玩具。我想和你去旅游。我要去中国旅游。我帮姐姐收拾房间。谁帮爷爷买面包？' },
+      ],
+      cards: [
+        { type: 'write', page: 77, day: 'Monday', character: '假', characters: ['假', '以', '旅', '物', '泳', '点'], prompt: '1. 写一写 (p. 77)：点击上方生字，依次练习“假、以、旅、物、泳、点”。' },
+        { type: 'strokes', page: 78, day: 'Monday', character: '假', count: 11, prompt: '2(1). 数笔画 (p. 78)：“假”一共有几画？', note: '“假”一共有 11 画，部首是 亻（单人旁）。' },
+        { type: 'strokes', page: 78, day: 'Monday', character: '以', count: 4, prompt: '2(2). 数笔画 (p. 78)：“以”一共有几画？', note: '“以”一共有 4 画，第二画是 丶（点）。' },
+        { type: 'strokes', page: 78, day: 'Monday', character: '点', count: 9, prompt: '2(3). 数笔画 (p. 78)：“点”一共有几画？', note: '“点”一共有 9 画，部首是 灬（四点底）。' },
+        { type: 'strokes', page: 78, day: 'Monday', character: '乐', count: 5, prompt: '2(4). 数笔画 (p. 78)：“乐”一共有几画？', note: '“乐”一共有 5 画，第二画是 𠃊（竖折）。' },
+        { type: 'spell', page: 78, day: 'Monday', answer: '以后', options: ['以后', '从后', '已后'], clue: '3. 比一比 (p. 78)：以 or 从? Choose the word that means “after; afterwards”.', note: 'p. 78 第3题参考：假(放假)/做(做工)，条(一条)/务(家务)，花(开花)/华(中华)，以(以后)/从(从西到东)。' },
+        { type: 'read', page: 78, day: 'Monday', phrase: lesson.phrases[0], extraText: '放假了，放学了，下雨了，下雪了，长大了，明白了。做点儿家务活儿，做点儿工作，买点儿水果，买点儿面包，学点儿中文。' },
+        { type: 'parts', page: 78, day: 'Monday', pieces: ['氵', '永'], answer: '泳', options: ['泳', '冰', '河'], prompt: '5. 照例子写汉字 (p. 78)：氵 + 永 = ？', note: 'p. 78 第5题全部答案：氵+永=泳，占+灬=点，亻+叚=假，忄+夬=快，夂+力=务。' },
+        { type: 'parts', page: 78, day: 'Monday', pieces: ['占', '灬'], answer: '点', options: ['点', '热', '店'], prompt: '5. 照例子写汉字 (p. 78)：占 + 灬 = ？' },
+        { type: 'parts', page: 78, day: 'Monday', pieces: ['忄', '夬'], answer: '快', options: ['快', '块', '决'], prompt: '5. 照例子写汉字 (p. 78)：忄 + 夬 = ？' },
+        { type: 'order', page: 79, day: 'Monday', answer: ['哥哥', '想', '买', '一件', '玩具', '。'], english: 'My older brother wants to buy a toy. (p. 79 Ex. 6(2))', note: 'p. 79 第6题全部答案：(1) 我想去游泳。(2) 哥哥想买一件玩具。(3) 我想和你去旅游。(4) 我要去中国旅游。(5) 我帮姐姐收拾房间。(6) 谁帮爷爷买面包？' },
+        { type: 'order', page: 79, day: 'Monday', answer: ['谁', '帮', '爷爷', '买', '面包', '？'], english: 'Who helps Grandpa buy bread? (p. 79 Ex. 6(6))' },
+      ],
+    },
+    {
+      id: 'tuesday',
+      day: 'Tuesday',
+      chineseDay: '星期二',
+      pages: '79–81',
+      summary: 'Write 旅物公泳帮务活 · Complete characters · Compare & make words · Fill in 告诉/游泳/旅游/家务活儿/快乐 · Radicals · Finish sentences',
+      guide: [
+        { title: '1. 写一写 (pp. 79–80)', detail: '旅 (10画) · 物 (8画) · 公 (4画) · 泳 (8画) · 帮 (9画) · 务 (5画) · 活 (9画)' },
+        { title: '2. 把下面的字写完整 (p. 80)', detail: '旅 · 物 · 泳 · 帮 · 假 · 活 · 乐' },
+        { title: '3. 比一比，再组词语 (p. 80)', detail: '旅（旅游）/ 房（房间）/ 放（放假） | 泳（游泳）/ 活（生活）/ 河（河水） | 园（公园）/ 国（中国）/ 间（房间）' },
+        { title: '4. 选词语填空 (pp. 80–81)', detail: '(1) 很多人去中国（旅游）。 (2) 爸爸（告诉）我，明天我们去动物园。 (3) 方方帮妈妈做（家务活儿）。 (4) 夏天来了，我去（游泳）。 (5) 这个假期我们玩得很（快乐）。', speakText: '很多人去中国旅游。爸爸告诉我，明天我们去动物园。方方帮妈妈做家务活儿。夏天来了，我去游泳。这个假期我们玩得很快乐。' },
+        { title: '5. 写出带有下列偏旁部首的字 (p. 81)', detail: '例：氵：河、江 | 讠：说、话（也可以写：讲、请、谢） | 方：放、旅 | 灬：点、热（参考答案）' },
+        { title: '6. 照例子完成句子 (p. 81)', detail: '例：我跟妈妈去买礼物。 (1) 我跟哥哥去游泳。 (2) 我帮妈妈做家务活儿。 (3) 老师教我写汉字。 (4) 妈妈帮哥哥收拾房间。 (5) 我跟爷爷学汉语。（参考答案）', speakText: '我跟哥哥去游泳。我帮妈妈做家务活儿。老师教我写汉字。妈妈帮哥哥收拾房间。我跟爷爷学汉语。' },
+      ],
+      cards: [
+        { type: 'write', page: 79, day: 'Tuesday', character: '旅', characters: ['旅', '物', '公', '泳', '帮', '务', '活'], prompt: '1. 写一写 (pp. 79–80)：点击上方生字，依次练习“旅、物、公、泳、帮、务、活”。' },
+        { type: 'spell', page: 80, day: 'Tuesday', answer: '旅游', options: ['旅游', '房间', '放假'], clue: '3. 比一比 (p. 80)：旅 · 房 · 放 — which word means “to travel”?', note: 'p. 80 第3题参考：旅(旅游)/房(房间)/放(放假)，泳(游泳)/活(生活)/河(河水)，园(公园)/国(中国)/间(房间)。' },
+        { type: 'spell', page: 80, day: 'Tuesday', answer: '游泳', options: ['游泳', '生活', '河水'], clue: '3. 比一比 (p. 80)：泳 · 活 · 河 — which word means “to swim”?' },
+        { type: 'cloze', page: 80, day: 'Tuesday', prefix: '很多人去中国', answer: '旅游', suffix: '。', options: ['旅游', '告诉', '快乐'], english: 'Many people travel to China. (p. 80 Ex. 4(1))', note: 'pp. 80–81 第4题全部答案：(1) 旅游 (2) 告诉 (3) 家务活儿 (4) 游泳 (5) 快乐。' },
+        { type: 'cloze', page: 80, day: 'Tuesday', prefix: '爸爸', answer: '告诉', suffix: '我，明天我们去动物园。', options: ['告诉', '旅游', '快乐'], english: 'Dad told me we are going to the zoo tomorrow. (p. 80 Ex. 4(2))' },
+        { type: 'cloze', page: 80, day: 'Tuesday', prefix: '方方帮妈妈做', answer: '家务活儿', suffix: '。', options: ['家务活儿', '游泳', '旅游'], english: 'Fangfang helps Mum do housework. (p. 80 Ex. 4(3))' },
+        { type: 'cloze', page: 81, day: 'Tuesday', prefix: '夏天来了，我去', answer: '游泳', suffix: '。', options: ['游泳', '告诉', '快乐'], english: 'Summer is here, so I go swimming. (p. 81 Ex. 4(4))' },
+        { type: 'cloze', page: 81, day: 'Tuesday', prefix: '这个假期我们玩得很', answer: '快乐', suffix: '。', options: ['快乐', '告诉', '家务活儿'], english: 'We had a very happy time this holiday. (p. 81 Ex. 4(5))' },
+        { type: 'spell', page: 81, day: 'Tuesday', answer: '点', options: ['点', '海', '帮'], clue: '5. 偏旁部首 (p. 81)：Which character has the four-dot radical 灬?', note: 'p. 81 第5题参考：讠：说、话 | 方：放、旅 | 灬：点、热。' },
+        { type: 'order', page: 81, day: 'Tuesday', answer: ['我', '跟', '哥哥', '去', '游泳', '。'], english: 'I go swimming with my older brother. (p. 81 Ex. 6(1))', note: 'p. 81 第6题参考答案：(1) 我跟哥哥去游泳。(2) 我帮妈妈做家务活儿。(3) 老师教我写汉字。(4) 妈妈帮哥哥收拾房间。(5) 我跟爷爷学汉语。' },
+        { type: 'order', page: 81, day: 'Tuesday', answer: ['妈妈', '帮', '哥哥', '收拾', '房间', '。'], english: 'Mum helps my older brother tidy his room. (p. 81 Ex. 6(4))' },
+        { type: 'read', page: 81, day: 'Tuesday', phrase: lesson.phrases[1], extraText: '我跟哥哥去游泳。我帮妈妈做家务活儿。老师教我写汉字。妈妈帮哥哥收拾房间。我跟爷爷学汉语。' },
+      ],
+    },
+    {
+      id: 'wednesday',
+      day: 'Wednesday',
+      chineseDay: '星期三',
+      pages: '82–84',
+      summary: 'Write 海洋公帮务活快乐 · Build characters · Read 帮… and 祝…快乐 · Compare & make words · Fix wrong characters · Questions with 想',
+      guide: [
+        { title: '1. 写一写 (p. 82)', detail: '海 (10画) · 洋 (9画) · 公 (4画) · 帮 (9画) · 务 (5画) · 活 (9画) · 快 (7画) · 乐 (5画)' },
+        { title: '2. 照例子写汉字 (p. 83)', detail: '例：氵 + 舌 → 活 | 邦 + 巾 → 帮 | 夂 + 力 → 务 | 方 + 攵 → 放 | 氵 + 每 → 海 | 氵 + 羊 → 洋' },
+        { title: '3. 读一读 (p. 83)', detail: '帮一帮 帮帮我 请帮帮我。 / 帮妈妈买面包。妈妈帮哥哥收拾房间。 / 哥哥帮姐姐喂小鸟。姐姐帮爸爸买书。 / 爸爸帮爷爷种花。我帮爷爷买东西。 / 假期快乐 祝大家假期快乐。 / 生日快乐 祝你生日快乐。 / 新年快乐 祝爷爷奶奶新年快乐。', speakText: '请帮帮我。帮妈妈买面包。妈妈帮哥哥收拾房间。哥哥帮姐姐喂小鸟。姐姐帮爸爸买书。爸爸帮爷爷种花。我帮爷爷买东西。' + wishes },
+        { title: '4. 读一读，再组词语 (p. 83)', detail: '公（公园）/ 工（工作） | 帮（帮妈妈）/ 方（方方） | 物（动物）/ 务（家务） | 做（做工）/ 作（工作）' },
+        { title: '5. 照例子改错别字 (p. 84)', detail: '例：冰 → 泳。把写错的字改成正确的字：帮 · 务 · 海 · 旅 · 物（对照生字，一笔一笔检查）。' },
+        { title: '6. 照例子连词成句 (p. 84)', detail: '例：你们想去哪儿？ (1) 你想买什么？ (2) 我想帮你种花。 (3) 你们想跟我去玩儿吗？ (4) 我想买一件玩具。', speakText: '你想买什么？我想帮你种花。你们想跟我去玩儿吗？我想买一件玩具。' },
+      ],
+      cards: [
+        { type: 'write', page: 82, day: 'Wednesday', character: '海', characters: ['海', '洋', '公', '帮', '务', '活', '快', '乐'], prompt: '1. 写一写 (p. 82)：点击上方生字，依次练习“海、洋、公、帮、务、活、快、乐”。' },
+        { type: 'parts', page: 83, day: 'Wednesday', pieces: ['邦', '巾'], answer: '帮', options: ['帮', '布', '那'], prompt: '2. 照例子写汉字 (p. 83)：邦 + 巾 = ？', note: 'p. 83 第2题全部答案：邦+巾=帮，夂+力=务，方+攵=放，氵+每=海，氵+羊=洋。' },
+        { type: 'parts', page: 83, day: 'Wednesday', pieces: ['氵', '每'], answer: '海', options: ['海', '洋', '梅'], prompt: '2. 照例子写汉字 (p. 83)：氵 + 每 = ？' },
+        { type: 'parts', page: 83, day: 'Wednesday', pieces: ['氵', '羊'], answer: '洋', options: ['洋', '样', '海'], prompt: '2. 照例子写汉字 (p. 83)：氵 + 羊 = ？' },
+        { type: 'parts', page: 83, day: 'Wednesday', pieces: ['夂', '力'], answer: '务', options: ['务', '冬', '条'], prompt: '2. 照例子写汉字 (p. 83)：夂 + 力 = ？' },
+        { type: 'read', page: 83, day: 'Wednesday', phrase: lesson.phrases[5], extraText: '请帮帮我。帮妈妈买面包。妈妈帮哥哥收拾房间。哥哥帮姐姐喂小鸟。姐姐帮爸爸买书。爸爸帮爷爷种花。' + wishes },
+        { type: 'spell', page: 83, day: 'Wednesday', answer: '公园', options: ['公园', '工园', '公圆'], clue: '4. 读一读，再组词语 (p. 83)：公 or 工? Choose the word that means “park”.', note: 'p. 83 第4题参考：公(公园)/工(工作)，帮(帮妈妈)/方(方方)，物(动物)/务(家务)，做(做工)/作(工作)。' },
+        { type: 'spell', page: 83, day: 'Wednesday', answer: '动物', options: ['动物', '动务', '动勿'], clue: '4. 读一读，再组词语 (p. 83)：物 or 务? Choose the word that means “animal”.' },
+        { type: 'spell', page: 84, day: 'Wednesday', answer: '游泳', options: ['游泳', '游冰', '游永'], clue: '5. 改错别字 (p. 84)：冰 → 泳。Which one is the correct way to write “to swim”?', note: 'p. 84 第5题答案：帮、务、海、旅、物。' },
+        { type: 'order', page: 84, day: 'Wednesday', answer: ['你', '想', '买', '什么', '？'], english: 'What do you want to buy? (p. 84 Ex. 6(1))', note: 'p. 84 第6题全部答案：(1) 你想买什么？(2) 我想帮你种花。(3) 你们想跟我去玩儿吗？(4) 我想买一件玩具。' },
+        { type: 'order', page: 84, day: 'Wednesday', answer: ['你们', '想', '跟', '我', '去', '玩儿', '吗', '？'], english: 'Do you want to come and play with me? (p. 84 Ex. 6(3))' },
+      ],
+    },
+    {
+      id: 'thursday',
+      day: 'Thursday',
+      chineseDay: '星期四',
+      pages: '85–87',
+      summary: 'Write 洋活快乐假以点 · Which stroke is it? · Picture words · Make words · Read 我想… · Say the right wish',
+      guide: [
+        { title: '1. 写一写 (p. 85)', detail: '洋 (9画) · 活 (9画) · 快 (7画) · 乐 (5画) · 假 (11画) · 以 (4画) · 点 (9画)' },
+        { title: '2. 照例子填空 (p. 86)', detail: '例：“𠃋”是“公”的第三画。 (1) “丨”是“快”的第三画。 (2) “𠃊”是“乐”的第二画。 (3) “𠃊”是“海”的第六画。 (4) “𠄌”是“以”的第一画。' },
+        { title: '3. 照例子看图写词语 (p. 86)', detail: '例：公园 | 图1（动物园大门）→ 动物园 | 图2（看鱼的一家人）→ 海洋公园 | 图3（在水里游的人）→ 游泳 | 图4（弯弯的月亮）→ 月亮' },
+        { title: '4. 照例子组词语 (p. 87)', detail: '例：江：江河、长江 | 以：以后、可以 | 哪：哪儿、哪里 | 假：放假、假期 | 海：海洋、大海 | 国：中国、国家' },
+        { title: '5. 读一读 (p. 87)', detail: '放假以后，你想做什么？ / 我想去中国旅游。 / 我想去动物园。 / 我想去游泳。 / 我想帮妈妈做家务活儿。 / 我想去学中文。 / 我想去学画画儿。', speakText: '放假以后，你想做什么？我想去中国旅游。我想去动物园。我想去游泳。我想帮妈妈做家务活儿。我想去学中文。我想去学画画儿。' },
+        { title: '6. 想一想，完成句子 (p. 87)', detail: '(1) 今天是云云的生日，我们对他说：“生日快乐！” (2) 新年到了，我对大家说：“新年快乐！” (3) 今天是新年，我对爷爷说：“新年快乐！” (4) 今天放假了，老师对同学们说：“假期快乐！”', speakText: '生日快乐！新年快乐！假期快乐！' },
+      ],
+      cards: [
+        { type: 'write', page: 85, day: 'Thursday', character: '快', characters: ['洋', '活', '快', '乐', '假', '以', '点'], prompt: '1. 写一写 (p. 85)：点击上方生字，依次练习“洋、活、快、乐、假、以、点”。' },
+        { type: 'strokes', page: 86, day: 'Thursday', character: '快', count: 7, prompt: '2(1). 照例子填空 (p. 86)：“快”一共有几画？', note: '“快”一共有 7 画，“丨”是“快”的第三画。' },
+        { type: 'strokes', page: 86, day: 'Thursday', character: '海', count: 10, prompt: '2(3). 照例子填空 (p. 86)：“海”一共有几画？', note: '“海”一共有 10 画，“𠃊”是“海”的第六画。另：“𠃊”是“乐”的第二画，“𠄌”是“以”的第一画。' },
+        { type: 'spell', page: 86, day: 'Thursday', answer: '动物园', options: ['动物园', '公园', '学校'], clue: '3. 看图写词语 (p. 86)：🦒🐘 A gate with animals inside — where is it?', note: 'p. 86 第3题答案：动物园、海洋公园、游泳、月亮。' },
+        { type: 'spell', page: 86, day: 'Thursday', answer: '游泳', options: ['游泳', '旅游', '洗澡'], clue: '3. 看图写词语 (p. 86)：🏊 A person moving through the water — what are they doing?' },
+        { type: 'spell', page: 87, day: 'Thursday', answer: '假期', options: ['假期', '星期', '以后'], clue: '4. 照例子组词语 (p. 87)：Make a word with 假 that means “holiday time”.', note: 'p. 87 第4题参考：以(以后、可以)，哪(哪儿、哪里)，假(放假、假期)，海(海洋、大海)，国(中国、国家)。' },
+        { type: 'cloze', page: 87, day: 'Thursday', prefix: '放假', answer: '以后', suffix: '，你想做什么？', options: ['以后', '以前', '可以'], english: 'What do you want to do after school breaks up? (p. 87 Ex. 5)' },
+        { type: 'read', page: 87, day: 'Thursday', phrase: lesson.phrases[3], extraText: '放假以后，你想做什么？我想去中国旅游。我想去动物园。我想去游泳。我想帮妈妈做家务活儿。我想去学中文。我想去学画画儿。' },
+        { type: 'cloze', page: 87, day: 'Thursday', prefix: '今天是云云的生日，我们对他说：“', answer: '生日快乐', suffix: '！”', options: ['生日快乐', '新年快乐', '假期快乐'], english: 'It is Yunyun’s birthday today, so we say: “Happy birthday!” (p. 87 Ex. 6(1))', note: 'p. 87 第6题全部答案：(1) 生日快乐 (2) 新年快乐 (3) 新年快乐 (4) 假期快乐。' },
+        { type: 'cloze', page: 87, day: 'Thursday', prefix: '新年到了，我对大家说：“', answer: '新年快乐', suffix: '！”', options: ['新年快乐', '生日快乐', '假期快乐'], english: 'The New Year is here, so I say to everyone: “Happy New Year!” (p. 87 Ex. 6(2))' },
+        { type: 'cloze', page: 87, day: 'Thursday', prefix: '今天放假了，老师对同学们说：“', answer: '假期快乐', suffix: '！”', options: ['假期快乐', '生日快乐', '新年快乐'], english: 'School breaks up today, so the teacher says: “Happy holidays!” (p. 87 Ex. 6(4))' },
+      ],
+    },
+    {
+      id: 'friday',
+      day: 'Friday',
+      chineseDay: '星期五',
+      pages: '88–90',
+      summary: 'Group by stroke count · Characters with radicals · Choose the right character · Sentences · Complete characters · Fill in the text · Read 《放假了》',
+      guide: [
+        { title: '1. 数笔画，写一写 (p. 88)', detail: '五画：乐 | 八画：泳 | 九画：帮、活 | 十画：旅 | 十一画：假' },
+        { title: '2. 写出带有下列偏旁部首的字 (p. 88)', detail: '例：辶：过、还 | 夂：务、条（也可以写：冬） | 忄：快 | 方：旅、放 | 心：想、思（参考答案）' },
+        { title: '3. 选字填空 (pp. 88–89)', detail: '(1) 我想去中国（旅）游。我想去（游）泳。 (2) 放假（以）后，我想去黄石公园。我（从）学校走到家里。 (3) （东）面是学校。祝你生日快（乐）！ (4) 公（园）里有一条小河。老师的家很（远），要坐车到学校。 (5) 这是学校的（公）物，不是我的。今天爸爸有很多（工）作。', speakText: '我想去中国旅游。我想去游泳。放假以后，我想去黄石公园。我从学校走到家里。东面是学校。祝你生日快乐！公园里有一条小河。老师的家很远，要坐车到学校。这是学校的公物，不是我的。今天爸爸有很多工作。' },
+        { title: '4. 连词成句 (p. 89)', detail: '(1) 你想去哪儿？ (2) 我帮妈妈做家务活儿。 (3) 祝你们假期快乐。 (4) 我想跟爸爸去中国旅游。 (5) 我哪儿都不想去。', speakText: '你想去哪儿？我帮妈妈做家务活儿。祝你们假期快乐。我想跟爸爸去中国旅游。我哪儿都不想去。' },
+        { title: '5. 把下面的字写完整 (p. 90)', detail: '公 · 为 · 很 · 也 · 跟 · 远' },
+        { title: '6. 读课文，填空 (p. 90)', detail: '放（假）以后，明明想（跟）爸爸妈妈去中国（旅游），方方想去（动物园），亮亮想去海洋公园（游泳）。云云（哪儿）都不去，她想（帮）妈妈做点儿（家务活儿）。老师听了，祝他们假期（快乐）。', speakText: '放假以后，明明想跟爸爸妈妈去中国旅游，方方想去动物园，亮亮想去海洋公园游泳。云云哪儿都不去，她想帮妈妈做点儿家务活儿。老师听了，祝他们假期快乐。' },
+        { title: '7. 把课文读给爸爸妈妈听 (p. 90)', detail: lesson.text, speakText: lesson.text },
+      ],
+      cards: [
+        { type: 'strokes', page: 88, day: 'Friday', character: '旅', count: 10, prompt: '1. 数笔画，写一写 (p. 88)：“旅”一共有几画？', note: 'p. 88 第1题分类答案 — 五画：乐 | 八画：泳 | 九画：帮、活 | 十画：旅 | 十一画：假。' },
+        { type: 'strokes', page: 88, day: 'Friday', character: '帮', count: 9, prompt: '1. 数笔画，写一写 (p. 88)：“帮”和“活”都是几画？', note: '“帮”和“活”都是 9 画。' },
+        { type: 'spell', page: 88, day: 'Friday', answer: '快', options: ['快', '海', '帮'], clue: '2. 偏旁部首 (p. 88)：Which character has the heart radical 忄?', note: 'p. 88 第2题参考：夂：务、条 | 忄：快 | 方：旅、放 | 心：想、思。' },
+        { type: 'cloze', page: 88, day: 'Friday', prefix: '我想去中国', answer: '旅', suffix: '游。', options: ['旅', '游', '放'], english: 'I want to travel to China. (p. 88 Ex. 3(1))', note: 'pp. 88–89 第3题全部答案：(1) 旅、游 (2) 以、从 (3) 东、乐 (4) 园、远 (5) 公、工。' },
+        { type: 'cloze', page: 89, day: 'Friday', prefix: '放假', answer: '以', suffix: '后，我想去黄石公园。', options: ['以', '从', '已'], english: 'After school breaks up, I want to go to Yellowstone Park. (p. 89 Ex. 3(2))' },
+        { type: 'cloze', page: 89, day: 'Friday', prefix: '祝你生日快', answer: '乐', suffix: '！', options: ['乐', '东', '车'], english: 'Happy birthday to you! (p. 89 Ex. 3(3))' },
+        { type: 'cloze', page: 89, day: 'Friday', prefix: '老师的家很', answer: '远', suffix: '，要坐车到学校。', options: ['远', '园', '元'], english: 'The teacher’s home is far away, so she takes the bus to school. (p. 89 Ex. 3(4))' },
+        { type: 'cloze', page: 89, day: 'Friday', prefix: '今天爸爸有很多', answer: '工', suffix: '作。', options: ['工', '公', '功'], english: 'Dad has a lot of work today. (p. 89 Ex. 3(5))' },
+        { type: 'order', page: 89, day: 'Friday', answer: ['你', '想', '去', '哪儿', '？'], english: 'Where do you want to go? (p. 89 Ex. 4(1))', note: 'p. 89 第4题全部答案：(1) 你想去哪儿？(2) 我帮妈妈做家务活儿。(3) 祝你们假期快乐。(4) 我想跟爸爸去中国旅游。(5) 我哪儿都不想去。' },
+        { type: 'order', page: 89, day: 'Friday', answer: ['我', '帮', '妈妈', '做', '家务活儿', '。'], english: 'I help Mum do housework. (p. 89 Ex. 4(2))' },
+        { type: 'order', page: 89, day: 'Friday', answer: ['我', '哪儿', '都', '不', '想', '去', '。'], english: 'I don’t want to go anywhere. (p. 89 Ex. 4(5))' },
+        { type: 'write', page: 90, day: 'Friday', character: '公', characters: ['公', '为', '很', '也', '跟', '远'], prompt: '5. 把下面的字写完整 (p. 90)：点击上方的字，依次写完整“公、为、很、也、跟、远”。' },
+        { type: 'cloze', page: 90, day: 'Friday', prefix: '云云', answer: '哪儿', suffix: '都不去，她想帮妈妈做点儿家务活儿。', options: ['哪儿', '那儿', '这儿'], english: 'Yunyun is not going anywhere; she wants to help Mum with some housework. (p. 90 Ex. 6)', note: 'p. 90 第6题答案：假、跟、旅游、动物园、游泳、哪儿、帮、家务活儿、快乐。' },
+        { type: 'read', page: 90, day: 'Friday', phrase: lesson.phrases[4], extraText: lesson.phrases.slice(0, 3).map(item => item.chinese).join('') },
+        { type: 'read', page: 90, day: 'Friday', phrase: lesson.phrases[5], extraText: lesson.phrases.slice(3).map(item => item.chinese).join('') },
+      ],
+    },
+  ];
+  return prepareDays(rawDays, 'B');
+}
+
 export function buildWorkbookHomework(lesson) {
   const entry = source[lesson.number];
   if (!entry) throw new Error(`No Book 2 workbook homework for lesson ${lesson.number}.`);
@@ -438,6 +607,7 @@ export function buildWorkbookHomework(lesson) {
     return { id: type, type, booklet, page, day: dayNames[day], ...exercise };
   });
   cards.sort((a, b) => a.page - b.page || cardTypes.indexOf(a.type) - cardTypes.indexOf(b.type));
-  const days = lesson.number === 10 ? buildLesson10Days(lesson) : lesson.number === 11 ? buildLesson11Days(lesson) : null;
+  const dayBuilders = { 10: buildLesson10Days, 11: buildLesson11Days, 12: buildLesson12Days };
+  const days = dayBuilders[lesson.number] ? dayBuilders[lesson.number](lesson) : null;
   return { booklet, firstPage: entry.days[0], lastPage: entry.endPage, cards, ...(days ? { days } : {}) };
 }

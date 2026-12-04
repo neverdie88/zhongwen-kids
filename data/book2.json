@@ -1110,14 +1110,14 @@
       "text": "老师：要放假了。放假以后，你们想去哪儿？明明：我想跟爸爸、妈妈去中国旅游。方方：我想去动物园。亮亮：我想去海洋公园游泳。云云：我哪儿都不去，想帮妈妈做点儿家务活儿。老师：祝你们假期快乐。",
       "phrases": [
         {
-          "chinese": "要放假了。",
-          "english": "School holidays are coming.",
-          "pinyin": "yào fàng jià le。"
+          "chinese": "要放假了。放假以后，你们想去哪儿？",
+          "english": "The holidays are coming. Where would you like to go after school breaks up?",
+          "pinyin": "yào fàng jià le。fàng jià yǐ hòu，nǐ men xiǎng qù nǎr？"
         },
         {
-          "chinese": "你们想去哪儿？",
-          "english": "Where do you want to go?",
-          "pinyin": "nǐ men xiǎng qù nǎr？"
+          "chinese": "我想跟爸爸、妈妈去中国旅游。",
+          "english": "I want to travel to China with Mum and Dad.",
+          "pinyin": "wǒ xiǎng gēn bà ba、mā ma qù zhōng guó lǚ yóu。"
         },
         {
           "chinese": "我想去动物园。",
@@ -1125,8 +1125,18 @@
           "pinyin": "wǒ xiǎng qù dòng wù yuán。"
         },
         {
+          "chinese": "我想去海洋公园游泳。",
+          "english": "I want to go swimming at the ocean park.",
+          "pinyin": "wǒ xiǎng qù hǎi yáng gōng yuán yóu yǒng。"
+        },
+        {
+          "chinese": "我哪儿都不去，想帮妈妈做点儿家务活儿。",
+          "english": "I’m not going anywhere; I want to help Mum with some housework.",
+          "pinyin": "wǒ nǎr dōu bú qù，xiǎng bāng mā ma zuò diǎnr jiā wù huór。"
+        },
+        {
           "chinese": "祝你们假期快乐。",
-          "english": "Have a happy holiday!",
+          "english": "Wishing you all a happy holiday.",
           "pinyin": "zhù nǐ men jià qī kuài lè。"
         }
       ],
@@ -1136,7 +1146,368 @@
         "去",
         "动物园",
         "。"
-      ]
+      ],
+      "study": {
+        "labels": {
+          "sentences": "句子 · Key sentences (pp. 89, 92)",
+          "patterns": "Practise the textbook pp. 92–93 pattern “想……” (would like to …) and “……想去……” (… wants to go to …).",
+          "dialogue": "对话 · Holiday plans conversation (p. 93)",
+          "readingPage": "pp. 94–95",
+          "questions": "想一想，说一说 (p. 93) · use 跟、去、旅游、帮、做"
+        },
+        "characters": [
+          {
+            "char": "假",
+            "pinyin": "jià",
+            "meaning": "holiday",
+            "strokes": 11,
+            "radical": "亻 (单人旁)",
+            "structure": "亻 + 叚",
+            "words": ["放假", "假期", "假日", "请假"]
+          },
+          {
+            "char": "以",
+            "pinyin": "yǐ",
+            "meaning": "used in 以后 (after) and 可以 (can)",
+            "strokes": 4,
+            "radical": "人",
+            "structure": "4画 · 第一画是竖提",
+            "words": ["以后", "以前", "可以"]
+          },
+          {
+            "char": "旅",
+            "pinyin": "lǚ",
+            "meaning": "to travel",
+            "strokes": 10,
+            "radical": "方 (方字旁)",
+            "structure": "左边是“方”",
+            "words": ["旅游"]
+          },
+          {
+            "char": "物",
+            "pinyin": "wù",
+            "meaning": "thing; creature",
+            "strokes": 8,
+            "radical": "牛 (牛字旁)",
+            "structure": "牛 + 勿",
+            "words": ["动物", "动物园", "礼物"]
+          },
+          {
+            "char": "海",
+            "pinyin": "hǎi",
+            "meaning": "sea",
+            "strokes": 10,
+            "radical": "氵 (三点水)",
+            "structure": "氵 + 每",
+            "words": ["海洋", "海水", "大海"]
+          },
+          {
+            "char": "洋",
+            "pinyin": "yáng",
+            "meaning": "ocean",
+            "strokes": 9,
+            "radical": "氵 (三点水)",
+            "structure": "氵 + 羊",
+            "words": ["海洋", "海洋公园"]
+          },
+          {
+            "char": "公",
+            "pinyin": "gōng",
+            "meaning": "public",
+            "strokes": 4,
+            "radical": "八",
+            "structure": "八 + 厶",
+            "words": ["公园", "海洋公园"]
+          },
+          {
+            "char": "泳",
+            "pinyin": "yǒng",
+            "meaning": "to swim",
+            "strokes": 8,
+            "radical": "氵 (三点水)",
+            "structure": "氵 + 永",
+            "words": ["游泳", "泳衣", "泳帽"]
+          },
+          {
+            "char": "帮",
+            "pinyin": "bāng",
+            "meaning": "to help",
+            "strokes": 9,
+            "radical": "巾",
+            "structure": "邦 + 巾",
+            "words": ["帮妈妈", "帮帮我"]
+          },
+          {
+            "char": "点",
+            "pinyin": "diǎn",
+            "meaning": "a little; dot; o’clock",
+            "strokes": 9,
+            "radical": "灬 (四点底)",
+            "structure": "占 + 灬",
+            "words": ["点儿", "一点儿", "快点儿", "八点"]
+          },
+          {
+            "char": "务",
+            "pinyin": "wù",
+            "meaning": "task; duty",
+            "strokes": 5,
+            "radical": "夂 (折文)",
+            "structure": "夂 + 力",
+            "words": ["家务", "家务活儿"]
+          },
+          {
+            "char": "活",
+            "pinyin": "huó",
+            "meaning": "work; to live",
+            "strokes": 9,
+            "radical": "氵 (三点水)",
+            "structure": "氵 + 舌",
+            "words": ["生活", "家务活儿"]
+          },
+          {
+            "char": "快",
+            "pinyin": "kuài",
+            "meaning": "happy; fast",
+            "strokes": 7,
+            "radical": "忄 (竖心旁)",
+            "structure": "忄 + 夬",
+            "words": ["快乐", "快点儿"]
+          },
+          {
+            "char": "乐",
+            "pinyin": "lè",
+            "meaning": "happy",
+            "strokes": 5,
+            "radical": "丿",
+            "structure": "5画 · 第二画是竖折",
+            "words": ["快乐", "生日快乐", "假期快乐"]
+          }
+        ],
+        "radicals": [
+          {
+            "radical": "方",
+            "name": "方字旁 (fāngzìpáng)",
+            "example": "旅、放",
+            "note": "New Lesson 12 radical on the left of 旅 (to travel)"
+          },
+          {
+            "radical": "牛",
+            "name": "牛字旁 (niúzìpáng)",
+            "example": "物",
+            "note": "New Lesson 12 radical: the cow radical on the left of 物"
+          },
+          {
+            "radical": "忄",
+            "name": "竖心旁 (shùxīnpáng)",
+            "example": "快、怕",
+            "note": "New Lesson 12 radical: the “heart” radical for feelings, as in 快乐"
+          },
+          {
+            "radical": "氵",
+            "name": "三点水 (sāndiǎnshuǐ)",
+            "example": "海、洋、泳、活、游",
+            "note": "Water radical — five Lesson 12 characters have it"
+          },
+          {
+            "radical": "灬",
+            "name": "四点底 (sìdiǎndǐ)",
+            "example": "点、热",
+            "note": "Four dots at the bottom of 点"
+          }
+        ],
+        "readAloud": [
+          {
+            "label": "假 (jià)",
+            "words": ["假日", "放假", "请假"]
+          },
+          {
+            "label": "以 (yǐ)",
+            "words": ["以后", "以前", "可以"]
+          },
+          {
+            "label": "旅 · 物 (lǚ · wù)",
+            "words": ["旅游", "动物", "动物园"]
+          },
+          {
+            "label": "海 · 洋 · 公 (hǎi · yáng · gōng)",
+            "words": ["海水", "海洋", "公园"]
+          },
+          {
+            "label": "泳 (yǒng)",
+            "words": ["泳衣", "泳帽", "游泳"]
+          },
+          {
+            "label": "点 · 务 · 活 (diǎn · wù · huó)",
+            "words": ["一点儿", "家务活儿", "帮妈妈收拾房间", "生活"]
+          },
+          {
+            "label": "快 · 乐 (kuài · lè)",
+            "words": ["快点儿", "快乐", "生日快乐", "假期快乐"]
+          }
+        ],
+        "sentences": [
+          {
+            "chinese": "我想去中国旅游。",
+            "pinyin": "wǒ xiǎng qù zhōng guó lǚ yóu。",
+            "english": "I want to travel to China."
+          },
+          {
+            "chinese": "我想游泳。",
+            "pinyin": "wǒ xiǎng yóu yǒng。",
+            "english": "I want to swim."
+          }
+        ],
+        "patterns": [
+          {
+            "chinese": "我想游泳。",
+            "pinyin": "wǒ xiǎng yóu yǒng。",
+            "english": "I want to swim."
+          },
+          {
+            "chinese": "我想唱歌。",
+            "pinyin": "wǒ xiǎng chàng gē。",
+            "english": "I want to sing."
+          },
+          {
+            "chinese": "我想去黄石公园。",
+            "pinyin": "wǒ xiǎng qù huáng shí gōng yuán。",
+            "english": "I want to go to Yellowstone Park."
+          },
+          {
+            "chinese": "爸爸想去中国。",
+            "pinyin": "bà ba xiǎng qù zhōng guó。",
+            "english": "Dad wants to go to China."
+          },
+          {
+            "chinese": "妈妈想去小明的家。",
+            "pinyin": "mā ma xiǎng qù xiǎo míng de jiā。",
+            "english": "Mum wants to go to Xiaoming’s home."
+          },
+          {
+            "chinese": "小方想去学校。",
+            "pinyin": "xiǎo fāng xiǎng qù xué xiào。",
+            "english": "Xiaofang wants to go to school."
+          }
+        ],
+        "dialogue": [
+          {
+            "speaker": "方方",
+            "chinese": "明明，放假以后去哪儿玩儿？",
+            "pinyin": "míng ming，fàng jià yǐ hòu qù nǎr wánr？",
+            "english": "Mingming, where are you going to play in the holidays?"
+          },
+          {
+            "speaker": "明明",
+            "chinese": "我要跟爸爸、妈妈去中国旅游，你去旅游吗？",
+            "pinyin": "wǒ yào gēn bà ba、mā ma qù zhōng guó lǚ yóu，nǐ qù lǚ yóu ma？",
+            "english": "I’m going to travel to China with Mum and Dad. Are you going travelling?"
+          },
+          {
+            "speaker": "方方",
+            "chinese": "我不去旅游，我想去动物园。",
+            "pinyin": "wǒ bú qù lǚ yóu，wǒ xiǎng qù dòng wù yuán。",
+            "english": "I’m not going travelling. I want to go to the zoo."
+          },
+          {
+            "speaker": "明明",
+            "chinese": "我也想去，我喜欢小动物。",
+            "pinyin": "wǒ yě xiǎng qù，wǒ xǐ huan xiǎo dòng wù。",
+            "english": "I want to go too. I like little animals."
+          },
+          {
+            "speaker": "方方",
+            "chinese": "我也喜欢。亮亮，我们今天就去动物园，好吗？",
+            "pinyin": "wǒ yě xǐ huan。liàng liang，wǒ men jīn tiān jiù qù dòng wù yuán，hǎo ma？",
+            "english": "Me too. Liangliang, let’s go to the zoo today, okay?"
+          },
+          {
+            "speaker": "亮亮",
+            "chinese": "今天？不行。今天我要去学游泳。",
+            "pinyin": "jīn tiān？bù xíng。jīn tiān wǒ yào qù xué yóu yǒng。",
+            "english": "Today? I can’t. Today I’m going to my swimming lesson."
+          },
+          {
+            "speaker": "方方",
+            "chinese": "那好吧，祝你假期快乐！",
+            "pinyin": "nà hǎo ba，zhù nǐ jià qī kuài lè！",
+            "english": "All right then. Have a happy holiday!"
+          },
+          {
+            "speaker": "亮亮",
+            "chinese": "你也是。那我们开学再见吧！",
+            "pinyin": "nǐ yě shì。nà wǒ men kāi xué zài jiàn ba！",
+            "english": "You too. See you when school starts again!"
+          },
+          {
+            "speaker": "明明",
+            "chinese": "再见！",
+            "pinyin": "zài jiàn！",
+            "english": "Goodbye!"
+          }
+        ],
+        "questions": [
+          {
+            "chinese": "放假以后，你想干什么？",
+            "pinyin": "fàng jià yǐ hòu，nǐ xiǎng gàn shén me？",
+            "english": "What do you want to do in the holidays? → 我想跟妈妈去旅游。/ 我想帮妈妈做家务活儿。"
+          }
+        ],
+        "reading": {
+          "title": "我们绝不开门",
+          "pinyinTitle": "Wǒmen jué bù kāi mén",
+          "englishTitle": "We Will Never Open the Door (a little play)",
+          "lines": [
+            {
+              "speaker": "狼",
+              "chinese": "小兔乖乖，把门开开，快点儿开开，我要进来！",
+              "pinyin": "xiǎo tù guāi guāi，bǎ mén kāi kāi，kuài diǎnr kāi kāi，wǒ yào jìn lai！",
+              "english": "(Outside the door) “Good little rabbit, open the door. Hurry up and open it, I want to come in!”"
+            },
+            {
+              "speaker": "小兔",
+              "chinese": "不开，不开，我不开。妈妈没回来，谁来也不开。",
+              "pinyin": "bù kāi，bù kāi，wǒ bù kāi。mā ma méi huí lai，shuí lái yě bù kāi。",
+              "english": "(Inside) “I won’t open, I won’t open, I will not open. Mum isn’t back yet; I won’t open for anyone.”"
+            },
+            {
+              "speaker": "狼",
+              "chinese": "小羊乖乖，把门开开，快点儿开开，我要进来！",
+              "pinyin": "xiǎo yáng guāi guāi，bǎ mén kāi kāi，kuài diǎnr kāi kāi，wǒ yào jìn lai！",
+              "english": "(Outside the door) “Good little lamb, open the door. Hurry up and open it, I want to come in!”"
+            },
+            {
+              "speaker": "小羊",
+              "chinese": "不开，不开，我不开。妈妈没回来，谁来也不开。",
+              "pinyin": "bù kāi，bù kāi，wǒ bù kāi。mā ma méi huí lai，shuí lái yě bù kāi。",
+              "english": "(Inside) “I won’t open, I won’t open, I will not open. Mum isn’t back yet; I won’t open for anyone.”"
+            },
+            {
+              "speaker": "狼",
+              "chinese": "小兔乖乖，小羊乖乖！把门开开，妈妈回来了，快快把门开！",
+              "pinyin": "xiǎo tù guāi guāi，xiǎo yáng guāi guāi！bǎ mén kāi kāi，mā ma huí lai le，kuài kuài bǎ mén kāi！",
+              "english": "(Knocking on the door) “Good little rabbit, good little lamb! Open the door, Mum is back. Quickly open the door!”"
+            },
+            {
+              "speaker": "旁白",
+              "chinese": "小兔、小羊互相看了一眼，一起唱。",
+              "pinyin": "xiǎo tù、xiǎo yáng hù xiāng kàn le yì yǎn，yì qǐ chàng。",
+              "english": "The little rabbit and the little lamb look at each other and sing together."
+            },
+            {
+              "speaker": "小兔、小羊",
+              "chinese": "不开，不开，我们不开。不是妈妈，我们绝不开！",
+              "pinyin": "bù kāi，bù kāi，wǒ men bù kāi。bú shì mā ma，wǒ men jué bù kāi！",
+              "english": "(Inside) “We won’t open, we won’t open. You are not Mum, so we will never open!”"
+            },
+            {
+              "speaker": "旁白",
+              "chinese": "狼失望地走开了。",
+              "pinyin": "láng shī wàng de zǒu kāi le。",
+              "english": "The wolf walks away, disappointed."
+            }
+          ]
+        }
+      }
     }
   ]
 }

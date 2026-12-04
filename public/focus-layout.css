@@ -1,0 +1,126 @@
+/* Compact, distraction-free layout: slim header, one-line practice bar, full-width main panel. */
+.site-header{min-height:60px;width:calc(100% - 32px);max-width:1440px}
+.brand-mark{width:40px;height:40px;border-radius:12px;font-size:21px;box-shadow:0 4px 0 #d6534b}
+.brand strong{font-size:17px}
+main{margin-top:4px;margin-bottom:24px;max-width:1440px}
+.site-footer{padding:14px}
+.section-intro{margin:6px 0 14px}
+.page-title{font-size:clamp(24px,3.2vw,34px);margin:4px 0 6px}
+
+/* Every panel uses the full width of main. */
+.workbook-intro,.workbook-setup,.workbook-card,.study-companion,.workbook-guide,
+.games-intro,.games-setup,.games-garden,.games-group,.games-card,.games-top,.games-meter,
+.lesson-shell,.settings-intro,.settings-panel{max-width:none}
+.workbook-setup,.workbook-card{padding:clamp(16px,2.6vw,30px)}
+.study-companion,.workbook-guide{margin-top:16px;padding:clamp(16px,2.6vw,30px)}
+
+/* While practising: no footer, and on phones no brand row, so the activity fills the screen. */
+body[data-focus="on"] .site-footer{display:none}
+body[data-focus="on"] main{margin-bottom:12px}
+
+/* One-line practice bar: back · title · progress */
+.focus-bar{display:flex;align-items:center;gap:14px;margin:0 0 10px;min-height:44px}
+.focus-back{display:inline-flex;align-items:center;gap:7px;flex-shrink:0;min-height:40px;padding:8px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-weight:800;font-size:14px}
+.focus-back:hover{border-color:var(--coral);background:#fff8f4}
+.focus-title{display:flex;align-items:baseline;gap:10px;min-width:0;flex:1}
+.focus-title strong{font-size:clamp(19px,2.4vw,24px);white-space:nowrap;letter-spacing:-.01em}
+.focus-title>span{color:var(--muted);font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.focus-progress{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.focus-count{font-weight:800;font-size:14px;white-space:nowrap}
+.focus-extra{font-weight:800;font-size:14px;white-space:nowrap}
+.focus-meter{width:clamp(90px,16vw,220px);height:10px;border-radius:99px;background:#efe9df;overflow:hidden}
+.focus-meter span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--mint),#4fb5ba);transition:width .28s}
+
+/* The activity panel fills the rest of the screen and centres its content. */
+.focus-panel{min-height:calc(100dvh - 132px);margin-top:0}
+.workbook-jump-strip~.focus-panel{min-height:calc(100dvh - 186px)}
+.workbook-card.focus-panel,.games-card.focus-panel,.homework-card.focus-panel{display:grid;grid-template-columns:minmax(0,1fr);align-content:center}
+.exercise-card.focus-panel{min-height:calc(100dvh - 176px)}
+.focus-panel-body>:first-child{margin-top:0}
+.homework-card.focus-panel{padding:clamp(16px,2.6vw,30px)}
+.homework-card .focus-panel-body>h2{font-size:clamp(22px,3vw,30px);margin:0 0 12px}
+
+/* Workbook: activity switcher in a single scrolling row */
+.workbook-jump-strip{max-width:none;margin:0 0 10px;display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.workbook-jump-strip::-webkit-scrollbar{display:none}
+.workbook-jump-pill{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;font-size:13px;white-space:nowrap}
+.workbook-jump-pill b{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:#f1ece3;color:var(--muted);font-size:11.5px}
+.workbook-jump-pill.done b{background:#74d2b4;color:#0f4c3f}
+.workbook-jump-pill.active b{background:rgba(255,255,255,.28);color:#fff}
+
+/* Workbook cards: centred content */
+.workbook-card .focus-panel-body{text-align:center}
+.workbook-card h2{margin:0 0 10px}
+.workbook-card .workbook-options{margin:20px auto}
+.workbook-card .workbook-parts{justify-content:center}
+.workbook-card .builder-answer,.workbook-card .builder-bank{justify-content:center;margin-left:auto;margin-right:auto}
+.workbook-card .workbook-answer,.workbook-card .workbook-attempt,.workbook-card .feedback,.workbook-card .workbook-extra-reading{margin-left:auto;margin-right:auto}
+.workbook-card .card-actions{justify-content:center;margin-top:18px}
+.workbook-card .speaking-phrase{justify-content:center}
+
+/* Write a character: big writing square beside the helper column */
+.write-layout{display:grid;grid-template-columns:auto minmax(0,460px);grid-template-areas:"pad top" "pad bottom";gap:8px 36px;justify-content:center;align-items:start;text-align:left}
+.write-top{grid-area:top;align-self:end}
+.write-pad{grid-area:pad}
+.write-bottom{grid-area:bottom}
+.write-top h2{margin:0 0 8px}
+.write-top>p{margin:0 0 10px;color:var(--muted);line-height:1.5}
+.write-layout .study-char-banner{max-width:none;margin:0}
+.write-layout .study-char-picker{margin:0 0 10px}
+.write-layout .card-actions{justify-content:flex-start;margin-top:14px}
+.write-bottom .hint{margin:10px 0 0;text-align:left}
+.workbook-card .trace-wrap.workbook-trace{--pad:min(380px,calc(100dvh - 250px),84vw);width:var(--pad);height:var(--pad);min-width:220px;min-height:220px;margin:0}
+.workbook-trace .trace-guide{font-size:calc(var(--pad) * .72)}
+
+/* Games & reading use the width too */
+.games-card{padding:clamp(16px,2.6vw,30px)}
+.games-passage{max-width:1000px}
+
+/* Homework setup: lesson + start on one row, compact set chooser, tidy activity picker */
+.wb-setup-top{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px}
+.wb-setup-top .homework-field{flex:1 1 300px;max-width:520px}
+.wb-setup-meta{margin:10px 0 14px;color:var(--muted);font-size:13.5px;font-weight:600}
+.workbook-setup .workbook-day-grid{grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:8px}
+.workbook-setup .workbook-day-btn{padding:10px 12px;gap:2px;border-radius:13px;color:var(--ink)}
+.workbook-setup .workbook-day-btn strong{font-size:14.5px;line-height:1.3}
+.workbook-setup .workbook-day-btn strong span{font-size:inherit;color:inherit}
+.workbook-setup .workbook-day-btn small{margin-top:0;padding-top:0;font-size:12px}
+.workbook-day-btn .wb-done{color:var(--mint-dark)!important}
+.workbook-type-filter{margin:14px 0 4px}
+.workbook-type-pill{display:inline-flex;align-items:center;gap:6px;min-height:36px}
+.workbook-type-pill b{font-size:11.5px;padding:1px 7px;border-radius:99px;background:#f1ece3;color:var(--muted)}
+.workbook-type-pill.active b{background:rgba(255,255,255,.28);color:#fff}
+.wb-group-title{margin:16px 0 8px;font-size:15px;color:var(--muted)}
+.workbook-setup .workbook-card-list{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;margin:10px 0 0}
+.workbook-card-pick{gap:4px;padding:10px 12px;min-width:0}
+.workbook-card-list .workbook-card-pick span{display:block;padding:0;border:0;border-radius:0;background:none;font-weight:inherit}
+.workbook-card-list .workbook-card-pick .wb-pick-top{display:flex;align-items:center;gap:7px;width:100%}
+.wb-pick-top b{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:99px;background:#f1ece3;color:var(--muted);font-size:11.5px}
+.wb-pick-top strong{font-size:14px;font-weight:800;white-space:nowrap}
+.wb-pick-top small{margin-left:auto}
+.workbook-card-list .workbook-card-pick .wb-pick-preview{width:100%;color:var(--coral-dark);font-size:15px;font-weight:700!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+@media(max-width:760px){
+  body[data-focus="on"] .brand{display:none}
+  body[data-focus="on"] .site-header{padding:8px 0 4px}
+  .focus-bar{gap:8px;flex-wrap:wrap}
+  .focus-back-label{display:none}
+  .focus-back{padding:8px 12px}
+  .focus-title{flex-direction:column;align-items:flex-start;gap:0;overflow:hidden}
+  .focus-title strong,.focus-title>span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .focus-bar{flex-wrap:nowrap}
+  .focus-meter{width:72px}
+  .focus-panel{min-height:calc(100dvh - 128px)}
+  .workbook-jump-strip~.focus-panel{min-height:calc(100dvh - 180px)}
+  .exercise-card.focus-panel{min-height:calc(100dvh - 170px)}
+  .write-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "pad" "bottom";justify-items:center;text-align:center;gap:12px}
+  .write-top,.write-bottom{width:100%}
+  .write-layout .card-actions{justify-content:center}
+  .write-layout .study-char-picker{justify-content:center}
+  .write-bottom .hint{text-align:center}
+  .workbook-card .trace-wrap.workbook-trace{--pad:min(320px,84vw,calc(100dvh - 430px))}
+  .write-layout .card-actions{flex-wrap:nowrap}
+  .write-layout .card-actions .btn{width:auto;flex:1}
+  .games-passage-head .card-actions{flex-wrap:wrap;justify-content:flex-start;gap:6px}
+  .games-passage-head .card-actions .btn{width:auto}
+}

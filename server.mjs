@@ -44,6 +44,7 @@ const files = new Map([
   ['/new-exercises.css', ['public/new-exercises.css', 'text/css; charset=utf-8']],
   ['/workbook-homework.css', ['public/workbook-homework.css', 'text/css; charset=utf-8']],
   ['/practice-games.css', ['public/practice-games.css', 'text/css; charset=utf-8']],
+  ['/focus-layout.css', ['public/focus-layout.css', 'text/css; charset=utf-8']],
   ['/fonts/lxgw-zhenkai-gb-regular.ttf', ['public/fonts/lxgw-zhenkai-gb-regular.ttf', 'font/ttf']],
   ['/app.js', ['public/app.js', 'text/javascript; charset=utf-8']],
   ['/progress-store.mjs', ['public/progress-store.mjs', 'text/javascript; charset=utf-8']],

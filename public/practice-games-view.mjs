@@ -5,9 +5,9 @@ import {
   buildReviewSession, normalizeGarden, recordGameFinished, gardenStreak, gardenWeek, buildMatchGame, buildFlashRound,
   buildRadicalSort, buildLookalikeRound, buildWriteRound, buildDictationRound, buildEchoLines, buildToneRound,
   buildReadingRound, buildSequenceRounds, sentenceKit, checkSentence, BOX_INTERVALS,
-} from './practice-games.mjs?v=20261127-updates';
+} from './practice-games.mjs?v=20261127-lesson12';
 import { transcriptPinyin } from './transcript-pinyin.mjs';
-import { tokenizePhrase, wordMeanings, characterMeanings } from './word-study.mjs?v=20261127-updates';
+import { tokenizePhrase, wordMeanings, characterMeanings } from './word-study.mjs?v=20261127-lesson12';
 
 const SRS_KEY = 'little-lantern-srs-v1';
 const GARDEN_KEY = 'little-lantern-garden-v1';
@@ -175,14 +175,12 @@ export function createPracticeGames({ getBook, getDefaultLesson, speak, chime, t
       ${game.recommended ? '<span class="games-tag">★ Top pick</span>' : ''}<span class="games-tile-icon" aria-hidden="true">${game.icon}</span>
       <strong class="hanzi">${esc(game.title)}</strong><span class="games-tile-en">${esc(game.english)}</span><small>${esc(game.blurb)}</small>
       ${garden.badges[game.id] ? `<span class="games-played">✓ played ${garden.badges[game.id]}×</span>` : ''}</button>`;
-    return `<div class="section-intro games-intro"><span class="eyebrow">Book 2 · Practice games</span><h1 class="page-title">Practice games 🎲</h1>
-      <p class="lead">Short games that build memory, character sense, listening and reading. Pick a lesson, then choose a game. Five minutes a day works better than one long session.</p></div>
-      <section class="games-setup panel"><label class="homework-field">Lesson<select id="games-lesson">${book().lessons.map(item => `<option value="${item.number}" ${item.number === lesson.number ? 'selected' : ''}>${item.number}. ${esc(item.title)} · ${esc(item.englishTitle)}</option>`).join('')}</select></label>
+    return `<section class="games-setup panel"><label class="homework-field">Lesson<select id="games-lesson">${book().lessons.map(item => `<option value="${item.number}" ${item.number === lesson.number ? 'selected' : ''}>${item.number}. ${esc(item.title)} · ${esc(item.englishTitle)}</option>`).join('')}</select></label>
         <div class="games-review-hero"><div><span class="games-tile-icon" aria-hidden="true">🔁</span><div><strong><span class="hanzi">今日复习</span> · Daily Review</strong>
           <p>${reviewCount ? `${queue.dueCount} word${queue.dueCount === 1 ? '' : 's'} due${queue.newCount ? ` + ${queue.newCount} new from Lesson ${lesson.number}` : ''}. Words missed in any game come back here.` : 'All caught up! Play for bonus practice.'}</p></div></div>
           <button type="button" class="btn btn-primary" data-action="game-start" data-game="review">${reviewCount ? `Start review (${Math.min(10, reviewCount)})` : 'Bonus practice'} →</button></div></section>
-      ${renderGarden()}
-      ${GAME_GROUPS.map(group => `<section class="games-group"><h2><span class="hanzi">${esc(group.chinese)}</span> · ${esc(group.title)}</h2><div class="games-grid">${GAME_LIST.filter(game => game.group === group.id).map(tile).join('')}</div></section>`).join('')}`;
+      ${GAME_GROUPS.map(group => `<section class="games-group"><h2><span class="hanzi">${esc(group.chinese)}</span> · ${esc(group.title)}</h2><div class="games-grid">${GAME_LIST.filter(game => game.group === group.id).map(tile).join('')}</div></section>`).join('')}
+      ${renderGarden()}`;
   }
 
   // ---------- Game screens ----------
@@ -191,12 +189,11 @@ export function createPracticeGames({ getBook, getDefaultLesson, speak, chime, t
     const info = gameInfo(session.game);
     const lesson = lessonData();
     const percent = session.total ? Math.round(100 * Math.min(session.index, session.total) / session.total) : 0;
-    return `<div class="section-intro games-intro"><button class="review-back" data-action="game-back">← All games</button>
-      <span class="eyebrow">Lesson ${lesson.number} · <span class="hanzi">${esc(lesson.title)}</span></span>
-      <h1 class="page-title"><span aria-hidden="true">${info.icon}</span> <span class="hanzi">${esc(info.title)}</span> · ${esc(info.english)}</h1></div>
-      ${counter ? `<div class="homework-top games-top"><span>${Math.min(session.index, session.total)} of ${session.total} done</span><span>⭐ ${session.score}</span></div>
-      <div class="homework-meter games-meter" role="progressbar" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100" aria-label="Game progress"><span style="width:${percent}%"></span></div>` : ''}
-      <section class="games-card panel" aria-live="polite">${body}</section>`;
+    const done = Math.min(session.index, session.total);
+    return `<div class="focus-bar"><button type="button" class="focus-back" data-action="game-back" aria-label="Back to all games"><span aria-hidden="true">←</span><span class="focus-back-label">Games</span></button>
+      <div class="focus-title"><strong><span aria-hidden="true">${info.icon}</span> <span class="hanzi">${esc(info.title)}</span></strong><span>${esc(info.english)} · Lesson ${lesson.number} <span class="hanzi">${esc(lesson.title)}</span></span></div>
+      ${counter ? `<div class="focus-progress"><span class="focus-extra">⭐ ${session.score}</span><span class="focus-count">${done} / ${session.total}</span><div class="focus-meter" role="progressbar" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="100" aria-label="Game progress"><span style="width:${percent}%"></span></div></div>` : ''}</div>
+      <section class="games-card panel focus-panel" aria-live="polite"><div class="focus-panel-body">${body}</div></section>`;
   }
   function renderFinish() {
     const session = ui.session;
@@ -755,6 +752,7 @@ export function createPracticeGames({ getBook, getDefaultLesson, speak, chime, t
 
   return {
     render: renderGames, setup, stop, handleClick, handleChange,
+    isPlaying: () => !!ui.session,
     reset() { stop(); ui.session = null; },
     setLesson(number) { if (!ui.session) ui.lesson = number; },
   };

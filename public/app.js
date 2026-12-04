@@ -1,13 +1,13 @@
 import { evaluateSpeechAttempt } from './speech-check.mjs';
 import { prepareBrowserRecognizer, releaseBrowserRecognizer, transcribeInBrowser } from './browser-asr.mjs';
 import { recordedAudioToSamples } from './audio-prep.mjs';
-import { tokenizePhrase, wordMeanings, characterMeanings, phraseMeanings } from './word-study.mjs?v=20261127-updates';
+import { tokenizePhrase, wordMeanings, characterMeanings, phraseMeanings } from './word-study.mjs?v=20261127-lesson12';
 import { chooseChineseVoice, voicePitch } from './voice-style.mjs';
 import { renderTranscript, transcriptPinyin } from './transcript-pinyin.mjs';
-import { buildLessonExercises } from './exercise-data.mjs?v=20261127-updates';
-import { buildWorkbookHomework } from './workbook-homework.mjs?v=20261127-updates';
-import { readProgress, saveProgress as persistProgress } from './progress-store.mjs?v=20261127-updates';
-import { createPracticeGames } from './practice-games-view.mjs?v=20261127-updates';
+import { buildLessonExercises } from './exercise-data.mjs?v=20261127-lesson12';
+import { buildWorkbookHomework } from './workbook-homework.mjs?v=20261127-lesson12';
+import { readProgress, saveProgress as persistProgress } from './progress-store.mjs?v=20261127-lesson12';
+import { createPracticeGames } from './practice-games-view.mjs?v=20261127-lesson12';
 
 const app = document.getElementById('app');
 const toastEl = document.getElementById('toast');
@@ -467,6 +467,15 @@ function saveLessonCheckpoint() {
   saveProgress();
 }
 
+// One-line practice header shared by lessons, review and workbook homework. `title`/`subtitle` are trusted HTML.
+function focusBar({ backAction, backLabel, title, subtitle = '', done = null, total = null, percent = null, meterLabel = 'Progress', extra = '' }) {
+  const hasProgress = percent !== null || total !== null;
+  const pct = percent !== null ? percent : (total ? Math.round(100 * done / total) : 0);
+  return `<div class="focus-bar"><button type="button" class="focus-back" data-action="${backAction}" aria-label="Back to ${escapeHtml(backLabel)}"><span aria-hidden="true">←</span><span class="focus-back-label">${escapeHtml(backLabel)}</span></button>
+    <div class="focus-title"><strong>${title}</strong>${subtitle ? `<span>${subtitle}</span>` : ''}</div>
+    ${hasProgress ? `<div class="focus-progress">${extra ? `<span class="focus-extra">${extra}</span>` : ''}<span class="focus-count">${total !== null ? `${done} / ${total}` : `${pct}%`}</span><div class="focus-meter" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="${escapeHtml(meterLabel)}"><span style="width:${pct}%"></span></div></div>` : ''}</div>`;
+}
+
 function renderHome() {
   const completed = doneCount();
   const next = book.lessons.find(item => !progress.lessons[item.number]?.completed)?.number || 1;
@@ -514,7 +523,7 @@ function practiceControls(nextAction, nextLabel) {
       ${done ? '' : '<button class="btn btn-light" data-action="practice-skip">Skip speaking</button>'}</div>
     ${practice.transcript ? renderTranscript(practice.transcript) : ''}
     ${practice.message ? `<div class="feedback ${practice.status === 'accepted' ? 'good' : 'try'}" role="status">${escapeHtml(practice.message)}</div>` : ''}
-    <p class="hint" role="status">${practice.status === 'loading' ? escapeHtml(practice.progress || 'Loading the speech model…') : recording ? 'Say the phrase, then tap Done. Recording stops after 10 seconds.' : 'Recognition checks words, not pronunciation or tones.'}</p>
+    ${practice.status === 'loading' || recording ? `<p class="hint" role="status">${practice.status === 'loading' ? escapeHtml(practice.progress || 'Loading the speech model…') : 'Say the phrase, then tap Done.'}</p>` : ''}
     <div class="card-actions"><button class="btn btn-mint" data-action="${nextAction}" ${done ? '' : 'disabled'}>${nextLabel} →</button></div>`;
 }
 
@@ -752,7 +761,7 @@ function renderLessonStudy(current) {
       <div class="study-sentence-list">${study.questions.map(item => `<div class="study-sentence-item">${renderSpeakingPhrase(item, 'study-phrase')}<div class="study-sentence-bar"><span>${escapeHtml(item.english)}</span><button type="button" class="btn btn-light btn-small" data-action="study-speak" data-text="${escapeHtml(item.chinese)}">🔊 Hear question</button></div></div>`).join('')}</div>` : ''}
       ${study.reading ? `<div class="study-reading-box">
         <div class="study-subhead-row"><h3 class="study-subhead">阅读 · 《${escapeHtml(study.reading.title)}》 (${escapeHtml(study.reading.englishTitle)} · ${escapeHtml(labels.readingPage || 'p. 74')})</h3><button type="button" class="btn btn-light btn-small" data-action="study-speak" data-text="${escapeHtml(study.reading.lines.map(l => l.chinese).join(''))}">🔊 Hear story</button></div>
-        ${study.reading.lines.map(line => `<div class="study-reading-line"><p class="study-reading-hanzi hanzi">${renderClickableChinese(line.chinese, line.pinyin)}</p><p class="study-reading-pinyin">${escapeHtml(line.pinyin)}</p><p class="study-reading-eng">${escapeHtml(line.english)}</p><button type="button" class="btn btn-light btn-small" data-action="study-speak" data-text="${escapeHtml(line.chinese)}">🔊 Hear paragraph</button></div>`).join('')}
+        ${study.reading.lines.map(line => `<div class="study-reading-line">${line.speaker ? `<span class="study-speaker hanzi">${escapeHtml(line.speaker)}</span>` : ''}<p class="study-reading-hanzi hanzi">${renderClickableChinese(line.chinese, line.pinyin)}</p><p class="study-reading-pinyin">${escapeHtml(line.pinyin)}</p><p class="study-reading-eng">${escapeHtml(line.english)}</p><button type="button" class="btn btn-light btn-small" data-action="study-speak" data-text="${escapeHtml(line.chinese)}">🔊 Hear paragraph</button></div>`).join('')}
       </div>` : ''}
     </div>` : ''}
   </section>`;
@@ -760,10 +769,8 @@ function renderLessonStudy(current) {
 
 function renderLesson() {
   const current = lesson();
-  return `<div class="lesson-shell"><div class="lesson-top"><button class="back" data-action="home">← Learning path</button></div>
-    <div class="lesson-progress" role="progressbar" aria-valuenow="${lessonPercent()}" aria-valuemin="0" aria-valuemax="100" aria-label="Lesson progress"><span style="width:${lessonPercent()}%"></span></div>
-    <div class="lesson-meta"><p class="eyebrow">Unit ${current.unit} · Lesson ${current.number} · textbook p. ${current.page}</p><h1 class="hanzi">${escapeHtml(current.title)}</h1><p>${escapeHtml(current.englishTitle)}</p></div>
-    <section class="exercise-card panel" aria-live="polite">${lessonCard()}</section>
+  return `<div class="lesson-shell">${focusBar({ backAction: 'home', backLabel: 'Lessons', title: `<span class="hanzi">${escapeHtml(current.title)}</span>`, subtitle: `Lesson ${current.number} · ${escapeHtml(current.englishTitle)}`, percent: lessonPercent(), meterLabel: 'Lesson progress' })}
+    <section class="exercise-card panel focus-panel" aria-live="polite">${lessonCard()}</section>
     ${renderLessonStudy(current)}
   </div>`;
 }
@@ -878,13 +885,11 @@ function renderReview() {
     : feedback?.kind === 'close' ? `That was close enough for this practice! ${feedbackRecognizerName} may have misheard a word. ★`
     : feedback?.kind === 'retry' ? `${feedbackRecognizerName} heard different words. It may have misheard you—listen and try again.`
     : feedback?.kind === 'skip' ? 'Practice completed without a microphone. No match star was awarded.' : '';
-  return `<div class="section-intro homework-intro"><button class="review-back" data-action="review-setup">← Choose another set</button><div class="eyebrow">Review set ${homework.mode === 'english' ? '2' : '1'} · Lesson ${homework.lesson}</div><h1 class="page-title">${escapeHtml(lessonData.englishTitle)}</h1><p class="lead">${homework.mode === 'english' ? 'Read the English meaning and say the Chinese sentence.' : 'Read the Chinese sentence out loud.'}</p></div>
-    <div class="homework-top"><span>${completed} of ${total} cards finished</span><span class="homework-count">★ ${homework.matched} accepted · ${homework.queue.length} remaining</span></div>
-    <div class="homework-meter" role="progressbar" aria-valuenow="${completed}" aria-valuemin="0" aria-valuemax="${total}" aria-label="Review progress"><span style="width:${100 * completed / total}%"></span></div>
-    <section class="homework-card panel" aria-live="polite"><span class="exercise-tag">Card ${card.index + 1} of ${total}${card.attempts ? ` · try ${card.attempts + 1}` : ''}</span>
+  return `${focusBar({ backAction: 'review-setup', backLabel: 'Review', title: `<span class="hanzi">${escapeHtml(lessonData.title)}</span>`, subtitle: homework.mode === 'english' ? 'See English, say Chinese' : 'Read the Chinese aloud', done: completed, total, extra: `★ ${homework.matched}`, meterLabel: 'Review progress' })}
+    <section class="homework-card panel focus-panel" aria-live="polite"><div class="focus-panel-body">
       <h2>${homework.mode === 'english' ? 'Say this in Chinese' : 'Say this sentence'}</h2>
       ${homework.mode === 'english' ? `<div class="homework-prompt">${escapeHtml(phrase.english)}</div>` : renderSpeakingPhrase(phrase)}
-      ${!answerVisible ? `<p class="homework-hint">${homework.mode === 'english' ? 'The Chinese words and pinyin appear after you try.' : 'Tap a word for its meaning, pronunciation, and writing strokes.'}</p>` : ''}
+      ${!answerVisible && homework.mode === 'english' ? `<p class="homework-hint">The Chinese words and pinyin appear after you try.</p>` : ''}
       ${feedback?.transcript ? renderTranscript(feedback.transcript) : ''}
       ${feedback ? `<div class="feedback ${feedback.kind === 'exact' || feedback.kind === 'close' ? 'good' : 'try'}">${feedbackText}</div>
         <div class="homework-answer">${homework.mode === 'english' ? renderSpeakingPhrase(phrase, 'answer') : ''}<div>${escapeHtml(phrase.english)}</div></div>` : ''}
@@ -895,8 +900,8 @@ function renderReview() {
         ${!feedback || feedback.kind === 'retry' ? '<button class="btn btn-light" data-action="review-skip">Skip speaking</button>' : ''}
         ${feedback && feedback.kind !== 'retry' ? `<button class="btn btn-mint" data-action="review-next">${homework.queue.length === 1 ? 'See my results' : 'Next card'} →</button>` : ''}
       </div>
-      <p class="hint" role="status">${homework.capturePhase === 'loading' ? escapeHtml(homework.modelProgress || 'Loading model…') : ['listening', 'recording'].includes(homework.capturePhase) ? 'Speak the sentence, then tap Done. Recording stops automatically after 10 seconds.' : 'A close word match counts. Speech recognition does not judge pronunciation quality.'}</p>
-    </section>`;
+      ${homework.capturePhase === 'loading' || ['listening', 'recording'].includes(homework.capturePhase) ? `<p class="hint" role="status">${homework.capturePhase === 'loading' ? escapeHtml(homework.modelProgress || 'Loading model…') : 'Speak the sentence, then tap Done.'}</p>` : ''}
+    </div></section>`;
 }
 
 const WORKBOOK_DAYS_KEY = 'little-lantern-workbook-days-v1';
@@ -919,6 +924,9 @@ const workbookLabels = {
   write: 'Write a character', strokes: 'Count the strokes', parts: 'Build a character',
   spell: 'Choose the word', cloze: 'Fill the blank', order: 'Put words in order', read: 'Read aloud',
 };
+const workbookShort = {
+  write: '✍️ Write', strokes: '🔢 Strokes', parts: '🧩 Build', spell: '🔤 Word', cloze: '✏️ Blank', order: '🔀 Order', read: '🎙 Read',
+};
 const workbookOptionMeanings = {
   画: 'draw', 星期: 'week or weekday', 具: 'tool', 飞: 'fly', 条: 'measure word for long things',
   本: 'measure word for books', 告诉: 'tell', 游泳: 'swim', 旅游: 'travel', 西爪: 'not a word (爪 is claw; 瓜 is melon)',
@@ -937,9 +945,9 @@ function workbookCardPreview(card) {
   if (card.type === 'write') return (card.characters?.length ? card.characters.join(' ') : card.character);
   if (card.type === 'strokes') return `${card.character} (?画)`;
   if (card.type === 'parts') return `${card.pieces.join(' + ')} = ?`;
-  if (card.type === 'spell') return card.clue ? card.clue.replace(/^\d+(\(\d+\))?\.\s*/, '').slice(0, 26) : card.answer;
+  if (card.type === 'spell') return card.options.join(' / ');
   if (card.type === 'cloze') return `${card.prefix}＿${card.suffix}`.slice(0, 22);
-  if (card.type === 'order') return card.english.slice(0, 28);
+  if (card.type === 'order') return card.bankOrder.map(index => card.answer[index]).filter(text => !/^[。？！]$/.test(text)).join(' ');
   if (card.type === 'read') return card.phrase?.chinese?.slice(0, 18) || 'Read aloud';
   return '';
 }
@@ -1046,15 +1054,19 @@ function renderWorkbookTask(card) {
     const activeChar = state.workbookWriteChar && chars.includes(state.workbookWriteChar) ? state.workbookWriteChar : chars[0];
     const activeMeaning = characterMeanings[activeChar] || wordMeanings[activeChar] || '';
     const activePinyin = transcriptPinyin(activeChar);
-    return `<h2>Write <span class="hanzi">${escapeHtml(activeChar)}</span></h2>
-      <p>${escapeHtml(card.prompt || 'Trace this character in the square, then compare it with the guide.')}</p>
-      ${chars.length > 1 ? `<div class="study-char-picker" role="group" aria-label="Workbook characters to write">${chars.map(ch => `<button type="button" class="study-char-pill hanzi ${ch === activeChar ? 'active' : ''}" data-action="workbook-select-write-char" data-char="${escapeHtml(ch)}">${escapeHtml(ch)}<small>${escapeHtml(transcriptPinyin(ch))}</small></button>`).join('')}</div>` : ''}
-      <div class="study-char-banner"><div><strong class="hanzi">${escapeHtml(activeChar)}</strong> <span>${escapeHtml(activePinyin)}${activeMeaning ? ` · ${escapeHtml(activeMeaning)}` : ''}</span></div><div class="study-char-actions"><button type="button" class="btn btn-light btn-small" data-action="workbook-hear" data-text="${escapeHtml(activeChar)}">🔊 Hear</button><button type="button" class="btn btn-light btn-small" data-action="word-detail" data-word="${escapeHtml(activeChar)}" data-pinyin="${escapeHtml(activePinyin)}" data-meaning="${escapeHtml(activeMeaning || 'Chinese character')}">🎬 Stroke order</button></div></div>
-      <div class="trace-wrap workbook-trace"><span class="trace-guide hanzi">${escapeHtml(activeChar)}</span><canvas id="workbook-trace-canvas" width="520" height="520" aria-label="Drawing area for ${escapeHtml(activeChar)}"></canvas></div>
-      <div class="card-actions"><button class="btn btn-light" data-action="workbook-clear-drawing">Clear drawing</button><button class="btn btn-primary" data-action="workbook-next" ${homework.drawn ? '' : 'disabled'}>Continue →</button></div><p class="hint">At least one stroke unlocks Continue. ${chars.length > 1 ? 'Tap each character pill above to practise writing all of them.' : 'Your handwriting is not automatically graded.'}</p>`;
+    return `<div class="write-layout">
+      <div class="write-top"><h2>Write <span class="hanzi">${escapeHtml(activeChar)}</span></h2>
+        ${card.prompt ? `<p>${escapeHtml(card.prompt)}</p>` : ''}
+        ${chars.length > 1 ? `<div class="study-char-picker" role="group" aria-label="Workbook characters to write">${chars.map(ch => `<button type="button" class="study-char-pill hanzi ${ch === activeChar ? 'active' : ''}" data-action="workbook-select-write-char" data-char="${escapeHtml(ch)}">${escapeHtml(ch)}<small>${escapeHtml(transcriptPinyin(ch))}</small></button>`).join('')}</div>` : ''}
+        <div class="study-char-banner"><div><strong class="hanzi">${escapeHtml(activeChar)}</strong> <span>${escapeHtml(activePinyin)}${activeMeaning ? ` · ${escapeHtml(activeMeaning)}` : ''}</span></div><div class="study-char-actions"><button type="button" class="btn btn-light btn-small" data-action="workbook-hear" data-text="${escapeHtml(activeChar)}">🔊 Hear</button><button type="button" class="btn btn-light btn-small" data-action="word-detail" data-word="${escapeHtml(activeChar)}" data-pinyin="${escapeHtml(activePinyin)}" data-meaning="${escapeHtml(activeMeaning || 'Chinese character')}">🎬 Stroke order</button></div></div>
+      </div>
+      <div class="write-pad"><div class="trace-wrap workbook-trace"><span class="trace-guide hanzi">${escapeHtml(activeChar)}</span><canvas id="workbook-trace-canvas" width="520" height="520" aria-label="Drawing area for ${escapeHtml(activeChar)}"></canvas></div></div>
+      <div class="write-bottom"><div class="card-actions"><button class="btn btn-light" data-action="workbook-clear-drawing">↺ Clear</button><button class="btn btn-primary" data-action="workbook-next" ${homework.drawn ? '' : 'disabled'}>Continue →</button></div>
+        <p class="hint">${chars.length > 1 ? 'Tap each character above to practise them all.' : 'Trace the character, then tap Continue.'}</p></div>
+    </div>`;
   }
-  if (card.type === 'strokes') return `<h2>How many strokes?</h2><div class="workbook-big-char hanzi">${escapeHtml(card.character)}</div><p>${escapeHtml(card.prompt || 'Count each pen stroke in this character.')}</p>${workbookChoiceOptions(card)}${workbookFeedback(card)}${homework.choice !== null ? workbookAnswerNote(card) : ''}`;
-  if (card.type === 'parts') return `<h2>Put the parts together</h2><div class="workbook-parts hanzi">${card.pieces.map(piece => `<span>${escapeHtml(piece)}</span>`).join('<b>+</b>')}<b>=</b><span>?</span></div><p>${escapeHtml(card.prompt || 'Which character do these parts make?')}</p>${workbookChoiceOptions(card)}${workbookFeedback(card)}${homework.choice !== null ? workbookAnswerNote(card) : ''}`;
+  if (card.type === 'strokes') return `<h2>How many strokes?</h2><div class="workbook-big-char hanzi">${escapeHtml(card.character)}</div>${card.prompt ? `<p>${escapeHtml(card.prompt)}</p>` : ''}${workbookChoiceOptions(card)}${workbookFeedback(card)}${homework.choice !== null ? workbookAnswerNote(card) : ''}`;
+  if (card.type === 'parts') return `<h2>Put the parts together</h2><div class="workbook-parts hanzi">${card.pieces.map(piece => `<span>${escapeHtml(piece)}</span>`).join('<b>+</b>')}<b>=</b><span>?</span></div>${card.prompt ? `<p>${escapeHtml(card.prompt)}</p>` : ''}${workbookChoiceOptions(card)}${workbookFeedback(card)}${homework.choice !== null ? workbookAnswerNote(card) : ''}`;
   if (card.type === 'spell') return `<h2>Choose the Chinese word</h2><p class="workbook-clue">${escapeHtml(card.clue || wordMeanings[card.answer] || characterMeanings[card.answer] || 'Listen and find the matching word.')}</p><button class="btn btn-light btn-small" data-action="workbook-hear" data-text="${escapeHtml(card.answer)}">🔊 Hear the word</button>${workbookChoiceOptions(card)}${workbookFeedback(card)}${homework.choice !== null ? workbookAnswerNote(card) : ''}`;
   if (card.type === 'cloze') return `<h2>Fill the blank</h2><div class="workbook-sentence hanzi">${escapeHtml(card.prefix)}<span class="workbook-blank">?</span>${escapeHtml(card.suffix)}</div><p>${escapeHtml(card.english || 'Choose the missing Chinese word.')}</p>${workbookChoiceOptions(card)}${workbookFeedback(card)}${homework.choice !== null ? workbookAnswerNote(card) : ''}`;
   if (card.type === 'order') {
@@ -1070,14 +1082,13 @@ function renderWorkbookTask(card) {
   const busy = ['loading', 'listening', 'recording', 'processing'].includes(practice.status);
   const accepted = ['accepted', 'skipped'].includes(practice.status);
   return `<h2>Read this aloud</h2>${renderSpeakingPhrase(card.phrase, 'workbook-read-phrase')}
-    <p class="word-tap-hint">Tap a word to hear it, see its meaning, and watch how to write it.</p>
     ${card.extraText ? `<div class="workbook-extra-reading"><span class="eyebrow">Printed workbook reading · p. ${card.page}</span><p class="hanzi">${renderClickableChinese(card.extraText)}</p><button type="button" class="btn btn-light btn-small" data-action="workbook-hear" data-text="${escapeHtml(card.extraText)}">🔊 Hear full passage</button></div>` : ''}
     ${practice.transcript ? renderTranscript(practice.transcript) : ''}
     ${practice.message ? `<div class="feedback ${accepted ? 'good' : 'try'}" role="status">${escapeHtml(practice.message)}</div>` : ''}
     <div class="card-actions"><button class="btn btn-light" data-action="workbook-hear" data-text="${escapeHtml(card.phrase.chinese)}">🔊 Hear it</button>
       ${accepted ? '' : `<button class="btn btn-primary" data-action="${['listening', 'recording'].includes(practice.status) ? 'workbook-done' : 'workbook-speak'}" ${busy && !['listening', 'recording'].includes(practice.status) ? 'disabled' : ''}>${practice.status === 'loading' ? 'Loading speech model…' : practice.status === 'processing' ? 'Checking speech…' : ['listening', 'recording'].includes(practice.status) ? '✓ Done' : '🎙 Speak it'}</button><button class="btn btn-light" data-action="workbook-skip">Skip speaking</button>`}
       ${accepted ? '<button class="btn btn-mint" data-action="workbook-next">Continue →</button>' : ''}</div>
-    <p class="hint" role="status">${escapeHtml(practice.progress || (busy ? 'Speak the sentence, then tap Done.' : 'A close word match counts. The recognizer does not grade tones or pronunciation quality.'))}</p>`;
+    ${practice.progress || busy ? `<p class="hint" role="status">${escapeHtml(practice.progress || 'Speak the sentence, then tap Done.')}</p>` : ''}`;
 }
 function workbookFeedback(card) {
   const homework = state.workbook;
@@ -1127,46 +1138,56 @@ function renderWorkbook() {
     const previewCards = workbookCardsForMode(selectedPack, activeMode, activeType);
     const activeDayObj = selectedPack.days?.find(d => d.id === activeMode);
     const startLabel = activeType !== 'all'
-      ? `Start ${workbookLabels[activeType]} (${previewCards.length} card${previewCards.length === 1 ? '' : 's'})`
+      ? `Start ${workbookShort[activeType]} (${previewCards.length})`
       : activeMode === 'core'
-        ? (saved?.completed ? 'Play 7-card set again' : saved?.index ? `Continue card ${saved.index + 1}` : 'Start 7-card homework')
+        ? (saved?.completed ? 'Play again' : saved?.index ? `Continue at card ${saved.index + 1}` : 'Start 7 cards')
         : activeMode === 'all'
-          ? `Start all 5 days (${previewCards.length} cards)`
-          : `Start ${activeDayObj?.chineseDay || ''} ${activeDayObj?.day || ''} (${previewCards.length} cards)`;
-    return `<div class="section-intro workbook-intro"><span class="eyebrow">Book 2 · Workbooks A and B</span><h1 class="page-title">Workbook homework ✏️</h1><p class="lead">Pick a lesson, filter by activity type, or tap any activity below to jump right in — no need to go Monday to Friday in order.</p></div>
-      <section class="workbook-setup panel"><h2>Choose a lesson</h2><label class="homework-field">Lesson<select id="workbook-lesson">${book.lessons.map(item => `<option value="${item.number}" ${state.workbookLesson === item.number ? 'selected' : ''}>${item.number}. ${escapeHtml(item.title)} · ${escapeHtml(item.englishTitle)}</option>`).join('')}</select></label>
-      <div class="workbook-source"><strong>Workbook ${selectedPack.booklet}</strong><span>Printed pages ${selectedPack.firstPage}–${selectedPack.lastPage}</span><span>${previewCards.length} activities shown · tap any card to start</span></div>
-      ${selectedPack.days ? `<div class="workbook-day-selector"><h3 class="workbook-subhead">Choose a day or full week for Lesson ${selected.number}</h3><div class="workbook-day-grid">
-        <button type="button" class="workbook-day-btn ${activeMode === 'core' ? 'active' : ''}" data-action="workbook-select-mode" data-mode="core"><strong>Quick 7-Card Set ${saved?.completed ? '✓' : ''}</strong><span>Selected highlights · pp. ${selectedPack.firstPage}–${selectedPack.lastPage}</span><small>7 cards</small></button>
-        ${selectedPack.days.map(day => `<button type="button" class="workbook-day-btn ${activeMode === day.id ? 'active' : ''}" data-action="workbook-select-mode" data-mode="${escapeHtml(day.id)}"><strong class="hanzi">${escapeHtml(day.chineseDay)} · ${escapeHtml(day.day)} ${doneDays[`${selected.number}:${day.id}`] ? '✓' : ''}</strong><span>${escapeHtml(day.summary)}</span><small>pp. ${escapeHtml(day.pages)} · ${day.cards.length} cards</small></button>`).join('')}
-        <button type="button" class="workbook-day-btn ${activeMode === 'all' ? 'active' : ''}" data-action="workbook-select-mode" data-mode="all"><strong>All 5 Days · Full Week ${doneDays[`${selected.number}:all`] ? '✓' : ''}</strong><span>Every Monday–Friday exercise — jump to any activity</span><small>pp. ${selectedPack.firstPage}–${selectedPack.lastPage} · ${selectedPack.days.reduce((sum, d) => sum + d.cards.length, 0)} cards</small></button>
-      </div></div>` : ''}
+          ? `Start whole week (${previewCards.length})`
+          : `Start ${activeDayObj?.day || ''} (${previewCards.length})`;
+    const dayNamesZh = { Monday: '星期一', Tuesday: '星期二', Wednesday: '星期三', Thursday: '星期四', Friday: '星期五' };
+    const groups = [];
+    previewCards.forEach((card, index) => {
+      const key = activeMode === 'all' ? card.day : '';
+      const last = groups[groups.length - 1];
+      if (last && last.key === key) last.items.push({ card, index });
+      else groups.push({ key, items: [{ card, index }] });
+    });
+    const setButton = (mode, title, detail, done) => `<button type="button" class="workbook-day-btn ${activeMode === mode ? 'active' : ''}" data-action="workbook-select-mode" data-mode="${escapeHtml(mode)}" aria-pressed="${activeMode === mode}"><strong>${title}${done ? ' <span class="wb-done" aria-label="finished">✓</span>' : ''}</strong><small>${detail}</small></button>`;
+    return `<section class="workbook-setup panel" aria-label="Workbook homework">
+      <div class="wb-setup-top"><label class="homework-field">Lesson<select id="workbook-lesson">${book.lessons.map(item => `<option value="${item.number}" ${state.workbookLesson === item.number ? 'selected' : ''}>${item.number}. ${escapeHtml(item.title)} · ${escapeHtml(item.englishTitle)}</option>`).join('')}</select></label>
+        <button class="btn btn-primary" data-action="workbook-start">▶ ${escapeHtml(startLabel)}</button></div>
+      <p class="wb-setup-meta">Workbook ${selectedPack.booklet} · pp. ${selectedPack.firstPage}–${selectedPack.lastPage} · Tap any activity to start there.</p>
+      ${selectedPack.days ? `<div class="workbook-day-grid" role="group" aria-label="Choose a homework set">
+        ${setButton('core', 'Quick set', '7 cards', saved?.completed)}
+        ${selectedPack.days.map(day => setButton(day.id, `<span class="hanzi">${escapeHtml(day.chineseDay)}</span> ${escapeHtml(day.day)}`, `pp. ${escapeHtml(day.pages)} · ${day.cards.length} cards`, doneDays[`${selected.number}:${day.id}`])).join('')}
+        ${setButton('all', 'Whole week', `${selectedPack.days.reduce((sum, d) => sum + d.cards.length, 0)} cards`, doneDays[`${selected.number}:all`])}
+      </div>` : ''}
       <div class="workbook-type-filter" role="group" aria-label="Filter activities by type">
-        <button type="button" class="workbook-type-pill ${activeType === 'all' ? 'active' : ''}" data-action="workbook-select-type" data-type="all">All activities (${modeCards.length})</button>
-        ${availableTypes.map(type => {
-          const count = modeCards.filter(card => card.type === type).length;
-          return `<button type="button" class="workbook-type-pill ${activeType === type ? 'active' : ''}" data-action="workbook-select-type" data-type="${escapeHtml(type)}">${escapeHtml(workbookLabels[type])} (${count})</button>`;
-        }).join('')}
+        <button type="button" class="workbook-type-pill ${activeType === 'all' ? 'active' : ''}" data-action="workbook-select-type" data-type="all" aria-pressed="${activeType === 'all'}">All <b>${modeCards.length}</b></button>
+        ${availableTypes.map(type => `<button type="button" class="workbook-type-pill ${activeType === type ? 'active' : ''}" data-action="workbook-select-type" data-type="${escapeHtml(type)}" aria-pressed="${activeType === type}" title="${escapeHtml(workbookLabels[type])}">${escapeHtml(workbookShort[type])} <b>${modeCards.filter(card => card.type === type).length}</b></button>`).join('')}
       </div>
-      <div class="workbook-card-list" role="list" aria-label="Choose an activity to start">${previewCards.map((card, index) => `<button type="button" class="workbook-card-pick" data-action="workbook-start-card" data-index="${index}">
-        <span class="workbook-card-pick-top"><strong>${index + 1}. ${escapeHtml(workbookLabels[card.type])}</strong><small>${escapeHtml(card.day)} · p. ${card.page}</small></span>
-        <span class="workbook-card-pick-preview hanzi">${escapeHtml(workbookCardPreview(card))}</span>
-      </button>`).join('')}</div>
-      <p class="homework-note">Tap any activity above to start there, or switch activities at any time while practising. Wrong answers stay on the same card until corrected.</p>
-      <div class="card-actions"><button class="btn btn-primary" data-action="workbook-start">${escapeHtml(startLabel)} →</button></div></section>
+      ${groups.map(group => `${group.key ? `<h3 class="wb-group-title"><span class="hanzi">${dayNamesZh[group.key] || ''}</span> ${escapeHtml(group.key)}</h3>` : ''}
+      <div class="workbook-card-list">${group.items.map(({ card, index }) => `<button type="button" class="workbook-card-pick" data-action="workbook-start-card" data-index="${index}" title="${escapeHtml(workbookLabels[card.type])} · ${escapeHtml(card.day)} · p. ${card.page}">
+        <span class="wb-pick-top"><b>${index + 1}</b><strong>${escapeHtml(workbookShort[card.type])}</strong><small>p. ${card.page}</small></span>
+        <span class="wb-pick-preview hanzi">${escapeHtml(workbookCardPreview(card))}</span>
+      </button>`).join('')}</div>`).join('')}
+    </section>
       ${renderWorkbookGuide(selected, selectedPack)}`;
   }
   const lessonData = book.lessons.find(item => item.number === homework.lesson);
   const total = homework.pack.cards.length;
   const doneCount = homework.done.size;
-  if (homework.finished || homework.index >= total) return `<div class="section-intro workbook-intro"><button class="review-back" data-action="workbook-back">← Choose another lesson or activity</button><span class="eyebrow">Workbook ${homework.pack.booklet} · Lesson ${homework.lesson}</span><h1 class="page-title">Homework complete! ★</h1></div>
-    <section class="workbook-card panel workbook-done"><div class="result-stars" aria-hidden="true">✓</div><h2>Great work on <span class="hanzi">${escapeHtml(lessonData.title)}</span>!</h2><p>You finished all ${total} workbook activities in this set. Play again any time or pick another activity.</p><div class="card-actions"><button class="btn btn-light" data-action="workbook-replay">Play again</button><button class="btn btn-primary" data-action="workbook-back">Choose another set →</button></div></section>`;
+  const workbookBar = (subtitle, withProgress) => focusBar({
+    backAction: 'workbook-back', backLabel: 'Homework',
+    title: `<span class="hanzi">${escapeHtml(lessonData.title)}</span>`, subtitle,
+    ...(withProgress ? { done: doneCount, total, meterLabel: 'Workbook homework progress' } : {}),
+  });
+  if (homework.finished || homework.index >= total) return `${workbookBar(`Workbook ${homework.pack.booklet} · Lesson ${homework.lesson}`, false)}
+    <section class="workbook-card panel workbook-done focus-panel"><div class="focus-panel-body"><div class="result-stars" aria-hidden="true">★</div><h2>Homework complete!</h2><p>You finished all ${total} ${total === 1 ? 'activity' : 'activities'}.</p><div class="card-actions"><button class="btn btn-light" data-action="workbook-replay">Play again</button><button class="btn btn-primary" data-action="workbook-back">Choose more →</button></div></div></section>`;
   const card = workbookCard();
-  return `<div class="section-intro workbook-intro"><button class="review-back" data-action="workbook-back">← Choose another lesson or activity</button><span class="eyebrow">Workbook ${card.booklet} · Lesson ${homework.lesson} · ${card.day}</span><h1 class="page-title hanzi">${escapeHtml(lessonData.title)}</h1><p class="lead">Adapted from printed workbook page ${card.page}. Jump to any activity below in any order.</p></div>
-    <div class="homework-top"><span>${doneCount} of ${total} cards finished</span><span>${escapeHtml(workbookLabels[card.type])} · p. ${card.page}</span></div>
-    <div class="homework-meter" role="progressbar" aria-valuenow="${doneCount}" aria-valuemin="0" aria-valuemax="${total}" aria-label="Workbook homework progress"><span style="width:${100 * doneCount / total}%"></span></div>
-    <nav class="workbook-jump-strip" aria-label="Jump to any activity">${homework.pack.cards.map((item, idx) => `<button type="button" class="workbook-jump-pill ${idx === homework.index ? 'active' : ''} ${homework.done.has(idx) ? 'done' : ''}" data-action="workbook-jump" data-index="${idx}" title="${escapeHtml(workbookLabels[item.type])} (${escapeHtml(item.day)} · p. ${item.page})">${homework.done.has(idx) ? '✓ ' : ''}${idx + 1}. ${escapeHtml(workbookLabels[item.type])}</button>`).join('')}</nav>
-    <section class="workbook-card panel" aria-live="polite"><span class="exercise-tag">Card ${homework.index + 1} of ${total} · ${escapeHtml(card.day)} · p. ${card.page}</span>${renderWorkbookTask(card)}</section>`;
+  return `${workbookBar(`Workbook ${card.booklet} · ${escapeHtml(card.day)} · p. ${card.page}`, true)}
+    ${total > 1 ? `<nav class="workbook-jump-strip" aria-label="Choose an activity">${homework.pack.cards.map((item, idx) => `<button type="button" class="workbook-jump-pill ${idx === homework.index ? 'active' : ''} ${homework.done.has(idx) ? 'done' : ''}" data-action="workbook-jump" data-index="${idx}" ${idx === homework.index ? 'aria-current="step"' : ''} title="${escapeHtml(workbookLabels[item.type])} · ${escapeHtml(item.day)} · p. ${item.page}"><b>${homework.done.has(idx) ? '✓' : idx + 1}</b>${escapeHtml(workbookShort[item.type])}</button>`).join('')}</nav>` : ''}
+    <section class="workbook-card panel focus-panel" aria-live="polite"><div class="focus-panel-body">${renderWorkbookTask(card)}</div></section>`;
 }
 
 function startWorkbookPractice() {
@@ -1201,6 +1222,13 @@ function render() {
   if (state.view === 'lesson' && state.step === 'trace') setupTrace();
   if (state.view === 'workbook' && workbookCard()?.type === 'write') setupWorkbookTrace();
   if (state.view === 'games') games.setup();
+  const practising = state.view === 'lesson' || (state.view === 'workbook' && !!state.workbook) || (state.view === 'review' && !!state.homework) || (state.view === 'games' && games.isPlaying());
+  document.body.dataset.focus = practising ? 'on' : 'off';
+  const activePill = document.querySelector('.workbook-jump-pill.active');
+  if (activePill) {
+    const strip = activePill.parentElement;
+    strip.scrollLeft = activePill.offsetLeft - strip.offsetLeft - (strip.clientWidth - activePill.offsetWidth) / 2;
+  }
   if (state.wordDetail) setupWordDialog();
 }
 

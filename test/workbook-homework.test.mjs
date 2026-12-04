@@ -120,3 +120,40 @@ test('Lesson 11 includes full Monday-to-Friday Workbook A daily homework sets (p
   }
   assert.deepEqual([...allChars].sort(), [...lesson11.study.characters.map(item => item.char)].sort(), 'every new character is written at least once');
 });
+
+test('Lesson 12 includes full Monday-to-Friday Workbook B daily homework sets (pages 77–90)', () => {
+  const lesson12 = book.lessons.find(item => item.number === 12);
+  const homework = buildWorkbookHomework(lesson12);
+  assert.equal(homework.booklet, 'B');
+  assert.deepEqual(homework.days.map(day => day.pages), ['77–79', '79–81', '82–84', '85–87', '88–90']);
+  const written = new Set();
+  for (const day of homework.days) {
+    assert.ok(day.cards.length >= 10, `${day.day} has at least 10 cards`);
+    assert.ok(day.guide.length >= 6, `${day.day} has page-by-page guide entries`);
+    for (const card of day.cards) {
+      assert.equal(card.booklet, 'B');
+      assert.equal(card.day, day.day);
+      assert.ok(card.page >= 77 && card.page <= 90, `${day.day} card p.${card.page}`);
+      if (card.type === 'write') {
+        for (const ch of card.characters) {
+          written.add(ch);
+          assert.ok(readFileSync(new URL(`../public/strokes/${ch}.json`, import.meta.url), 'utf8'));
+        }
+      }
+      if (card.type === 'strokes') {
+        const strokeData = JSON.parse(readFileSync(new URL(`../public/strokes/${card.character}.json`, import.meta.url), 'utf8'));
+        assert.equal(card.count, strokeData.strokes.length, `${card.character} stroke count`);
+      }
+      if (['parts', 'spell', 'cloze'].includes(card.type)) {
+        assert.equal(new Set(card.options).size, card.options.length);
+        assert.ok(card.options.includes(card.answer), `${card.id} answer in options`);
+      }
+      if (card.type === 'order') {
+        assert.equal(new Set(card.answer).size, card.answer.length, `${card.id} has no duplicate word chips`);
+        assert.notDeepEqual(card.bankOrder, card.answer.map((_, i) => i));
+      }
+      if (card.type === 'read') assert.ok(lesson12.phrases.includes(card.phrase));
+    }
+  }
+  for (const item of lesson12.study.characters) assert.ok(written.has(item.char), `${item.char} is written at least once`);
+});

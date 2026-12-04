@@ -1,8 +1,8 @@
 // Practice games: pure data builders, spaced review scheduling and garden rewards.
 // Everything here is DOM-free so it can be unit tested with `node --test`.
-import { tokenizePhrase, wordMeanings, characterMeanings } from './word-study.mjs?v=20261127-updates';
+import { tokenizePhrase, wordMeanings, characterMeanings } from './word-study.mjs?v=20261127-lesson12';
 import { transcriptPinyin } from './transcript-pinyin.mjs';
-import { buildWorkbookHomework } from './workbook-homework.mjs?v=20261127-updates';
+import { buildWorkbookHomework } from './workbook-homework.mjs?v=20261127-lesson12';
 
 const HAN = /\p{Script=Han}/u;
 const hanChars = text => Array.from(String(text || '')).filter(char => HAN.test(char));
@@ -294,7 +294,7 @@ export const RADICAL_GROUPS = {
   木: { name: '木字旁', english: 'tree / wood', chars: ['树', '果', '校', '本', '林', '机'] },
   禾: { name: '禾木旁', english: 'grain', chars: ['种', '秋', '科'] },
   口: { name: '口字旁', english: 'mouth', chars: ['吧', '吗', '哪', '叫', '吃', '唱', '喂', '吹', '听', '呢'] },
-  氵: { name: '三点水', english: 'water', chars: ['汉', '河', '流', '洗', '澡', '游', '江', '湖', '泳', '没', '泥', '海'] },
+  氵: { name: '三点水', english: 'water', chars: ['汉', '河', '流', '洗', '澡', '游', '江', '湖', '泳', '没', '泥', '海', '洋', '活'] },
   讠: { name: '言字旁', english: 'speech', chars: ['说', '语', '讲', '请', '谢', '谁', '话', '读', '认'] },
   亻: { name: '单人旁', english: 'person', chars: ['你', '他', '们', '作', '什', '伸', '做', '件', '住', '休'] },
   扌: { name: '提手旁', english: 'hand', chars: ['拾', '打', '找', '把', '拍'] },
@@ -305,6 +305,9 @@ export const RADICAL_GROUPS = {
   宀: { name: '宝盖头', english: 'roof', chars: ['它', '字', '家'] },
   囗: { name: '国字框', english: 'enclosing box', chars: ['国', '园', '四', '回'] },
   夕: { name: '夕字旁', english: 'evening', chars: ['名', '多', '外'] },
+  方: { name: '方字旁', english: 'square; direction', chars: ['旅', '放'] },
+  忄: { name: '竖心旁', english: 'heart; feelings', chars: ['快', '怕', '忙'] },
+  灬: { name: '四点底', english: 'fire dots', chars: ['点', '热', '照'] },
 };
 const radicalOf = char => Object.keys(RADICAL_GROUPS).find(radical => RADICAL_GROUPS[radical].chars.includes(char));
 
@@ -366,6 +369,20 @@ export const LOOKALIKE_SETS = [
   { lessons: [11], answer: '着', options: ['着', '看'], before: '写', after: '字', english: 'writing characters', tip: '着 has the sheep top ⺶ over 目. 看 (kàn, look) has a hand over 目.' },
   { lessons: [11], answer: '华', options: ['华', '化'], before: '中', after: '', english: 'China (the Chinese nation)', tip: '华 = 化 + 十 underneath.' },
   { lessons: [11], answer: '长', options: ['长', '张'], before: '', after: '江', english: 'Yangtze River', tip: '长 (cháng, long) stands alone. 张 (zhāng) adds a bow 弓 on the left.' },
+  { lessons: [12], answer: '泳', options: ['泳', '冰', '永'], before: '游', after: '', english: 'to swim', tip: '泳 has three water drops 氵. 冰 (bīng, ice) has only two, and 永 has none.' },
+  { lessons: [12], answer: '旅', options: ['旅', '放', '族'], before: '', after: '游', english: 'to travel', tip: '旅 and 放 both start with 方, but the right sides are different. 族 has an arrow 矢 at the bottom right.' },
+  { lessons: [12], answer: '物', options: ['物', '务'], before: '动', after: '', english: 'animal', tip: 'Both say wù! 物 (thing) has the cow radical 牛. 务 (task) is 夂 + 力, as in 家务.' },
+  { lessons: [12], answer: '务', options: ['务', '条', '各'], before: '家', after: '活儿', english: 'housework', tip: '务 = 夂 + 力 (strength). 条 has 朩 underneath, and 各 has 口.' },
+  { lessons: [12], answer: '以', options: ['以', '从'], before: '放假', after: '后', english: 'after school breaks up', tip: '以 starts with a hooked stroke 𠄌 and a dot. 从 is two people 人 side by side.' },
+  { lessons: [12], answer: '公', options: ['公', '工'], before: '', after: '园', english: 'park', tip: 'Both say gōng! 公 (public) is 八 over 厶. 工 (work) is used in 工作.' },
+  { lessons: [12], answer: '快', options: ['快', '块', '决'], before: '', after: '乐', english: 'happy', tip: '快 has the heart radical 忄 because it is a feeling. 块 has earth 土, and 决 has ice 冫.' },
+  { lessons: [12], answer: '乐', options: ['乐', '东', '车'], before: '快', after: '', english: 'happy', tip: '乐 has 5 strokes and starts with a slanted 丿. 东 (east) starts with a flat 一.' },
+  { lessons: [12], answer: '活', options: ['活', '话', '舌'], before: '生', after: '', english: 'life', tip: '活 has water 氵. 话 (speech) has 讠, and 舌 alone means tongue.' },
+  { lessons: [12], answer: '海', options: ['海', '每', '梅'], before: '', after: '洋', english: 'ocean', tip: 'The sea is water, so 海 = 氵 + 每. 梅 (plum) has a tree 木.' },
+  { lessons: [12], answer: '洋', options: ['洋', '羊', '样'], before: '海', after: '', english: 'ocean', tip: '洋 = 氵 + 羊. 羊 alone is a sheep, and 样 has a tree 木.' },
+  { lessons: [12], answer: '帮', options: ['帮', '邦'], before: '', after: '妈妈', english: 'to help Mum', tip: '帮 has a cloth 巾 underneath 邦.' },
+  { lessons: [12], answer: '点', options: ['点', '占', '店'], before: '一', after: '儿', english: 'a little', tip: '点 = 占 + four dots 灬 underneath. 店 (shop) has a roof 广.' },
+  { lessons: [12], answer: '假', options: ['假', '做'], before: '放', after: '', english: 'to have a holiday', tip: 'Both start with a person 亻. 假 has 叚 on the right; 做 has 古 and 攵.' },
   { lessons: [12], answer: '园', options: ['园', '圆'], before: '动物', after: '', english: 'zoo', tip: '园 (garden, park) has 元 inside. 圆 (round) has 员 inside.' },
 ];
 
@@ -395,6 +412,7 @@ export function buildWriteRound(lesson, rng = Math.random, count = 8) {
 const DICTATION_WORDS = {
   10: ['种子', '发芽', '禾苗', '果树', '西瓜', '种花', '走吧', '树苗'],
   11: ['长江', '黄河', '中国', '古老', '名字', '母亲', '它们', '中华'],
+  12: ['放假', '以后', '旅游', '动物', '海洋', '公园', '游泳', '快乐'],
 };
 export function buildDictationRound(lesson, rng = Math.random, count = 6) {
   const words = lessonVocabulary(lesson).words;
@@ -510,6 +528,36 @@ const READING = {
       ],
     },
   ],
+  12: [
+    {
+      title: '放假了', english: 'School Holidays', useLessonText: true,
+      questions: [
+        { q: '明明想去哪儿旅游？', en: 'Where does Mingming want to travel?', answer: '中国', options: ['中国', '动物园', '海洋公园'] },
+        { q: '谁想去动物园？', en: 'Who wants to go to the zoo?', answer: '方方', options: ['方方', '亮亮', '云云'] },
+        { q: '亮亮想去海洋公园做什么？', en: 'What does Liangliang want to do at the ocean park?', answer: '游泳', options: ['游泳', '旅游', '做家务活儿'] },
+        { q: '云云想帮谁做家务活儿？', en: 'Who does Yunyun want to help with housework?', answer: '妈妈', options: ['妈妈', '老师', '方方'] },
+        { q: '老师祝大家什么？', en: 'What does the teacher wish everyone?', answer: '假期快乐', options: ['假期快乐', '生日快乐', '新年快乐'] },
+      ],
+    },
+    {
+      title: '对话', english: 'Fangfang, Mingming and Liangliang make holiday plans', useDialogue: true,
+      questions: [
+        { q: '明明要跟谁去中国旅游？', en: 'Who is Mingming going to China with?', answer: '爸爸、妈妈', options: ['爸爸、妈妈', '方方', '老师'] },
+        { q: '方方想去哪儿？', en: 'Where does Fangfang want to go?', answer: '动物园', options: ['动物园', '中国', '学校'] },
+        { q: '亮亮今天要去做什么？', en: 'What is Liangliang going to do today?', answer: '学游泳', options: ['学游泳', '去动物园', '去旅游'] },
+        { q: '他们什么时候再见？', en: 'When will they see each other again?', answer: '开学的时候', options: ['开学的时候', '今天', '新年'] },
+      ],
+    },
+    {
+      title: '我们绝不开门', english: 'We Will Never Open the Door (a little play)', useReading: true,
+      questions: [
+        { q: '谁在门外？', en: 'Who is outside the door?', answer: '狼', options: ['狼', '妈妈', '老师'] },
+        { q: '小兔开门了吗？', en: 'Did the little rabbit open the door?', answer: '没有', options: ['没有', '开了'] },
+        { q: '小兔和小羊在等谁回来？', en: 'Who are the rabbit and the lamb waiting for?', answer: '妈妈', options: ['妈妈', '狼', '爸爸'] },
+        { q: '最后，狼怎么了？', en: 'What happened to the wolf at the end?', answer: '失望地走开了', options: ['失望地走开了', '进来了', '开门了'] },
+      ],
+    },
+  ],
 };
 
 // English translations for textbook sentences in Lessons 1–9 and 12 so Show English works on every lesson.
@@ -612,13 +660,13 @@ export function buildReadingRound(lesson, rng = Math.random) {
     return curated.map(passage => {
       let lines;
       if (passage.useReading) {
-        lines = (lesson.study?.reading?.lines || []).map(line => ({ chinese: line.chinese, pinyin: line.pinyin, english: line.english }));
+        lines = (lesson.study?.reading?.lines || []).map(line => ({ ...(line.speaker ? { speaker: line.speaker } : {}), chinese: line.chinese, pinyin: line.pinyin, english: line.english }));
       } else if (passage.useDialogue) {
         lines = (lesson.study?.dialogue || []).map(line => ({ speaker: line.speaker, chinese: line.chinese, pinyin: line.pinyin, english: line.english }));
       } else {
         // For curated lessons (10 & 11), the first 5 phrases cover the full text line-by-line with exact pinyin and English.
         const corePhrases = (lesson.phrases || []).slice(0, 5);
-        lines = corePhrases.length >= 4
+        lines = parseDialogueText(lesson.text) ? buildTextLines(lesson) : corePhrases.length >= 4
           ? corePhrases.map(line => ({ chinese: line.chinese, pinyin: line.pinyin, english: line.english }))
           : buildTextLines(lesson);
       }
@@ -651,6 +699,16 @@ export function splitSentences(text) {
 }
 
 const STORY_PICTURES = {
+  12: {
+    title: '我们绝不开门', english: 'We will never open the door',
+    items: [
+      { emoji: '🐺', chinese: '狼在门外说：“把门开开！”', english: 'The wolf says outside the door: “Open the door!”' },
+      { emoji: '🐰', chinese: '小兔说：“不开，不开，我不开。”', english: 'The little rabbit says: “I will not open.”' },
+      { emoji: '🚪', chinese: '狼拍着门说：“妈妈回来了！”', english: 'The wolf knocks and says: “Mum is back!”' },
+      { emoji: '🙅', chinese: '小兔、小羊说：“我们绝不开！”', english: 'The rabbit and the lamb say: “We will never open!”' },
+      { emoji: '😞', chinese: '狼失望地走开了。', english: 'The wolf walks away, disappointed.' },
+    ],
+  },
   11: {
     title: '泉水去哪里？', english: 'Where does the spring water go?',
     items: [
@@ -684,6 +742,19 @@ export function buildSequenceRounds(lesson, rng = Math.random) {
 
 // ---------- Make a sentence ----------
 const SENTENCE_KITS = {
+  12: {
+    title: '放假以后，你想做什么？', english: 'What do they want to do in the holidays?', labels: ['Who? 谁', 'Verb', 'Do what? 做什么'],
+    who: [
+      { text: '我', en: 'I', person: 'first' }, { text: '明明', en: 'Mingming', person: 'third' }, { text: '方方', en: 'Fangfang', person: 'third' },
+      { text: '亮亮', en: 'Liangliang', person: 'third' }, { text: '云云', en: 'Yunyun', person: 'third' },
+    ],
+    verb: [{ text: '想', en: { first: 'want to', third: 'wants to' } }],
+    what: [
+      { text: '去中国旅游', en: 'travel to China' }, { text: '去动物园', en: 'go to the zoo' }, { text: '去游泳', en: 'go swimming' },
+      { text: '帮妈妈做家务活儿', en: 'help Mum with the housework' }, { text: '去学中文', en: 'go and learn Chinese' }, { text: '去学画画儿', en: 'go and learn to draw' },
+    ],
+    allowed: null,
+  },
   11: {
     title: '从哪里到哪里？', english: 'Who goes from where to where?', labels: ['Who? 谁', 'From where? 从哪里', 'To where? 到哪里'],
     who: [

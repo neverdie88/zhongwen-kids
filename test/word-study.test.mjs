@@ -80,3 +80,27 @@ test('Lesson 11 study companion covers all 14 new characters with correct stroke
     }
   }
 });
+
+test('Lesson 12 study companion covers all 14 new characters, erhua words and the play', () => {
+  const lesson12 = book.lessons.find(item => item.number === 12);
+  assert.equal(lesson12.phrases.length, 6);
+  assert.deepEqual(lesson12.study.characters.map(item => item.char), ['假', '以', '旅', '物', '海', '洋', '公', '泳', '帮', '点', '务', '活', '快', '乐']);
+  for (const item of lesson12.study.characters) {
+    const strokeData = JSON.parse(fs.readFileSync(path.join(root, 'public/strokes', `${item.char}.json`), 'utf8'));
+    assert.equal(strokeData.strokes.length, item.strokes, `stroke count for ${item.char}`);
+  }
+  const lines = [...lesson12.study.sentences, ...lesson12.study.patterns, ...lesson12.study.dialogue, ...lesson12.study.questions, ...lesson12.study.reading.lines];
+  for (const item of lines) {
+    for (const token of tokenizePhrase(item.chinese, item.pinyin).filter(t => t.isChinese)) {
+      assert.ok(token.pinyin, `${item.chinese}: missing pinyin for ${token.text}`);
+      assert.ok(token.meaning, `${item.chinese}: missing meaning for ${token.text}`);
+      for (const char of token.text) assert.ok(fs.existsSync(path.join(root, 'public/strokes', `${char}.json`)), `missing strokes for ${char}`);
+    }
+  }
+  // Three erhua words in one sentence each share the syllable before 儿.
+  const chores = tokenizePhrase(lesson12.phrases[4].chinese, lesson12.phrases[4].pinyin).filter(t => t.isChinese);
+  assert.equal(chores.find(t => t.text === '哪儿').pinyin, 'nǎr');
+  assert.equal(chores.find(t => t.text === '点儿').pinyin, 'diǎnr');
+  assert.equal(chores.find(t => t.text === '家务活儿').pinyin, 'jiā wù huór');
+  assert.deepEqual([...new Set(lesson12.study.reading.lines.map(item => item.speaker))], ['狼', '小兔', '小羊', '旁白', '小兔、小羊']);
+});

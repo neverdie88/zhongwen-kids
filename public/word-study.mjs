@@ -35,6 +35,15 @@ export const wordMeanings = {
   华夏: 'China (an old name)', 华人: 'Chinese people', 大江: 'great river', 火车: 'train', 老师: 'teacher', 告诉: 'to tell',
   泉水: 'spring water', 小溪: 'little stream', 大海: 'the sea', 流进: 'to flow into', 妈妈: 'Mum', 开心: 'happy; cheerful',
   热闹: 'lively; bustling', 好看: 'good-looking; pretty', 好听: 'nice to listen to', 一件: 'one (piece of clothing or matter)', 太阳: 'the sun',
+  以后: 'after; afterwards', 以前: 'before; in the past', 可以: 'can; may', 旅游: 'to travel', 动物: 'animal', 海洋: 'ocean',
+  海水: 'sea water', 游泳: 'to swim', 泳衣: 'swimsuit', 泳帽: 'swimming cap', 家务: 'housework', 家务活儿: 'housework; chores',
+  生活: 'life; to live', 一点儿: 'a little', 快点儿: 'hurry up', 假日: 'holiday', 请假: 'to ask for time off', 礼物: 'gift',
+  爸爸: 'Dad', 明明: 'Mingming (a name)', 方方: 'Fangfang (a name)', 亮亮: 'Liangliang (a name)', 小明: 'Xiaoming (a name)', 小方: 'Xiaofang (a name)',
+  玩儿: 'to play', 不行: 'no; that won’t work', 开学: 'school starts', 今天: 'today', 小动物: 'little animals', 黄石公园: 'Yellowstone Park',
+  生日快乐: 'happy birthday', 假期快乐: 'happy holidays', 新年快乐: 'happy New Year', 新年: 'New Year', 大家: 'everyone', 同学们: 'classmates',
+  小兔: 'little rabbit', 小羊: 'little lamb', 乖乖: 'good little one', 开开: 'open up', 进来: 'to come in', 回来: 'to come back',
+  互相: 'each other', 一眼: 'a glance', 一起: 'together', 失望: 'disappointed', 走开: 'to walk away', 绝不: 'never; absolutely not',
+  收拾: 'to tidy up', 面包: 'bread', 玩具: 'toy', 工作: 'work; job', 那儿: 'there', 这儿: 'here',
 };
 
 // Meanings for multi-word study phrases. Kept apart from wordMeanings so sentence word-taps stay word-sized.
@@ -44,6 +53,7 @@ export const phraseMeanings = {
   从西流到东: 'flow from west to east', 从北流到南: 'flow from north to south', 从左写到右: 'write from left to right',
   从上看到下: 'look from top to bottom', 从东走到西: 'walk from east to west', 从南飞到北: 'fly from south to north',
   写着字: 'writing characters', 唱着歌: 'singing a song', 看着书: 'reading a book',
+  帮妈妈收拾房间: 'help Mum tidy the room', 海洋公园: 'ocean park', 帮妈妈: 'help Mum', 帮帮我: 'help me', 八点: 'eight o’clock',
 };
 
 export const characterMeanings = {
@@ -90,6 +100,11 @@ export const characterMeanings = {
   海: 'sea', 进: 'to enter; into', 告: 'to tell', 诉: 'to tell', 师: 'teacher', 外: 'outside; foreign', 左: 'left', 右: 'right',
   夏: 'summer', 热: 'hot', 闹: 'noisy; lively', 多: 'many; much', 太: 'too; very', 阳: 'sun', 心: 'heart', 件: 'measure word for clothes and matters',
   本: 'measure word for books; root',
+  以: 'used in 以后 (after) and 可以 (can)', 后: 'after; behind', 旅: 'to travel', 物: 'thing; creature', 洋: 'ocean', 务: 'task; duty',
+  活: 'work; to live', 帮: 'to help', 都: 'all; both', 干: 'to do', 就: 'right away; then', 行: 'okay; to go', 把: 'marks the thing an action is done to',
+  门: 'door', 兔: 'rabbit', 乖: 'well-behaved', 回: 'to return', 绝: 'absolutely', 狼: 'wolf', 互: 'each other', 相: 'each other',
+  眼: 'eye', 失: 'to lose', 望: 'to hope; to look', 屋: 'house; room', 拍: 'to pat; to knock', 石: 'stone', 新: 'new', 年: 'year',
+  同: 'same; together', 帽: 'hat; cap', 前: 'before; front', 她: 'she', 听: 'to listen',
 };
 
 const isHanzi = char => /\p{Script=Han}/u.test(char);
@@ -102,9 +117,9 @@ export function tokenizePhrase(chinese, pinyin) {
   let nextSyllable = 0;
   for (let i = 0; i < chars.length; i++) {
     if (!isHanzi(chars[i])) continue;
-    // In 点儿 and 哪儿, 儿 shares the preceding -r syllable.
+    // In 点儿 and 哪儿, 儿 shares the preceding -r syllable (there are then fewer syllables left than characters).
     if (chars[i] === '儿' && /r$/i.test(pinyinByPosition[i - 1] || '') &&
-        syllables.length - nextSyllable === chars.slice(i + 1).filter(isHanzi).length) {
+        syllables.length - nextSyllable < chars.slice(i).filter(isHanzi).length) {
       pinyinByPosition[i] = '';
     } else {
       pinyinByPosition[i] = syllables[nextSyllable++] || '';
